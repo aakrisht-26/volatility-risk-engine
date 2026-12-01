@@ -4,7 +4,7 @@ Usage::
 
     uv run python -m volrisk.evaluate.ablation [--write-readme]
 
-Realized-variance proxy: features.gk_var at the forecast date (CLAUDE.md
+Realized-variance proxy: features.gk_var at the forecast date (SPEC.md
 primary proxy). For each ticker, models are evaluated on the COMMON dates
 where every model has a forecast, so the numbers are directly comparable.
 Per-(ticker, model) rows are upserted into forecasts.ablation_metrics; the

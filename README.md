@@ -285,7 +285,7 @@ bunching is a risk failure, and an eyeball would read over-regular spacing as he
 Second, the genuine clustering is **ticker-specific** — JPM and XOM show it,
 AAPL/MSFT/NVDA/^GSPC do not — so no single rendered ticker could have settled the
 question; whichever one happened to be on screen would have decided it. The crown
-procedure was accordingly revised (see [CLAUDE.md](CLAUDE.md)) to rest on the stored
+procedure was accordingly revised (see [SPEC.md](SPEC.md)) to rest on the stored
 direction-split statistics, Kupiec coverage, and capital cost, with the rendered page
 as illustration rather than evidence.
 
@@ -528,7 +528,7 @@ included: `har_rv_cal_t` for accuracy of the risk *level*, `garch_11` for breach
 
 > **Status: built and rehearsed end to end — activation pending.** The full nightly job
 > ran locally with exit 0, all canaries zero; the scheduled workflow is **deliberately
-> disabled** until the Neon activation checklist (recorded in CLAUDE.md) is executed, so
+> disabled** until the Neon activation checklist (recorded in SPEC.md) is executed, so
 > the Nightly badge above reflects a paused schedule, not a failure. No nightly runs
 > are live yet.
 
@@ -727,5 +727,5 @@ Python 3.12 managed with [uv](https://docs.astral.sh/uv/) · PostgreSQL 16 · SQ
 psycopg 3 · pandas / numpy · pandera · arch · scikit-learn · LightGBM ·
 pandas-market-calendars · pytest · ruff · GitHub Actions · Power BI (build in progress)
 
-Roadmap, working agreements, and every recorded decision: [CLAUDE.md](CLAUDE.md).
+Roadmap, working agreements, and every recorded decision: [SPEC.md](SPEC.md).
 Dashboard build spec: [docs/powerbi_spec.md](docs/powerbi_spec.md).

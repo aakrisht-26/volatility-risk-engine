@@ -5,7 +5,7 @@ session being forecast. The prediction for session d uses the feature row of
 session d-1 (available after d-1's close); the model was last refit at a
 calendar-month boundary using only training pairs whose TARGET session
 precedes that month's first forecast. Expanding window, minimum ``min_train``
-feature rows before the first forecast, refit monthly (CLAUDE.md).
+feature rows before the first forecast, refit monthly (SPEC.md).
 """
 
 from __future__ import annotations

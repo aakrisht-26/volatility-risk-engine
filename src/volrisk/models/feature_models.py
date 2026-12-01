@@ -5,7 +5,7 @@ Usage::
     uv run python -m volrisk.models.feature_models [--tickers ...]
 
 Model tags: ``har_rv``, ``lgbm``, ``lgbm_vix``. The lgbm_vix variant appends
-two exogenous regressors derived from ^VIX reference data (per the CLAUDE.md
+two exogenous regressors derived from ^VIX reference data (per the SPEC.md
 ^VIX ruling: candidate exogenous feature, never a modeled asset): the VIX
 close and its one-day log change, both taken from the feature row's own
 session — which is d-1 relative to the session being forecast, so the

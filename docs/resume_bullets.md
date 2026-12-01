@@ -98,7 +98,7 @@ Notes for use:
 - Crown figures (4.94% / 2-of-7 and 1.26% / 1-of-7 for `har_rv_cal_t`; 0-of-7
   independence rejections for `garch_11`) come from the generated VaR and
   `INDEPENDENCE` blocks. The featured/benchmark split is the ruling recorded in
-  CLAUDE.md (2026-07-22) — quote both models, never the crown alone.
+  SPEC.md (2026-07-22) — quote both models, never the crown alone.
 - The Christoffersen direction split (27 of 48 rejections are clustering, 21 are
   anti-clustering, over 224 ticker × variant × level tests) comes from the
   `INDEPENDENCE` block, whose per-variant reject columns sum to those totals.

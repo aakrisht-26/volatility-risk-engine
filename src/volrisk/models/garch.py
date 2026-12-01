@@ -112,7 +112,7 @@ def garch_variance_forecasts(returns: pd.Series, min_train: int = 756) -> GarchW
     """Walk-forward next-day variance forecasts, indexed by the session forecast.
 
     Expanding window; refit at the first session of each calendar month
-    (CLAUDE.md: minimum ~3y train, refit monthly). Between refits the GARCH
+    (SPEC.md: minimum ~3y train, refit monthly). Between refits the GARCH
     recursion steps forward daily with fixed parameters. The fit used for the
     forecast of session t sees returns through t-1 only. Failed refits follow
     the module-docstring convergence policy.

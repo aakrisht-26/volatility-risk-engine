@@ -32,5 +32,5 @@ Thumbs.db
 .idea/
 .vscode/
 
-# Claude Code local (machine-specific) settings
+# Local, machine-specific tool settings
 .claude/settings.local.json

@@ -1,6 +1,6 @@
 """Forecast-evaluation losses.
 
-QLIKE is primary (CLAUDE.md). Exact parameterization used here, with h the
+QLIKE is primary (SPEC.md). Exact parameterization used here, with h the
 realized variance and f the forecast (both daily variances in return units):
 
     QLIKE(h, f) = h/f - ln(h/f) - 1

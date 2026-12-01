@@ -1,6 +1,6 @@
 """India NSE data-quality audit — the Step-10 conditional gate.
 
-Runs the three CLAUDE.md checks (gap rate vs the exchange calendar, zero-volume
+Runs the three SPEC.md checks (gap rate vs the exchange calendar, zero-volume
 days, adjustment sanity around known splits/bonuses) against the Phase-2 NSE
 basket and reports a GO / NO-GO. This module is an AUDIT ONLY: it fetches and
 analyzes, and writes nothing to the raw/clean/features/forecasts pipeline. NSE

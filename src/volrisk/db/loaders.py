@@ -3,7 +3,7 @@
 Upserts on the natural key (ticker, trade_date). ON CONFLICT DO UPDATE rather
 than DO NOTHING because recent bars are revisable by design: a fetch during US
 market hours lands today's in-progress bar, and the Step-11 nightly job
-re-fetches a trailing window (see CLAUDE.md data decisions). Re-running any
+re-fetches a trailing window (see SPEC.md data decisions). Re-running any
 load therefore adds zero duplicate rows while still healing revised bars.
 """
 

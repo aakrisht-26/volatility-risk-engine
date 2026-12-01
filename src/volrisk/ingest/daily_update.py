@@ -24,7 +24,7 @@ Design (Step-11 ruling):
   surfaced in the summary as a warning (their fallback path already ran).
 - The cloud DB is the system of record; a runner's parquet is deterministic
   staging reconstructable from the anchor. The durable replay copy lives on
-  the dev machine (see CLAUDE.md landing-zone semantics).
+  the dev machine (see SPEC.md landing-zone semantics).
 """
 
 from __future__ import annotations

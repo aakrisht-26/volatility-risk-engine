@@ -2,7 +2,7 @@
 
 Applied versions are tracked in ``public.schema_migrations``, so re-running is
 idempotent. Deliberately minimal — alembic is a later stretch goal per
-CLAUDE.md's locked decisions.
+SPEC.md's locked decisions.
 
 Usage::
 

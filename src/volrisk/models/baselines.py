@@ -4,13 +4,13 @@ Usage::
 
     uv run python -m volrisk.models.baselines [--tickers ...]
 
-Walk-forward configuration per CLAUDE.md: expanding window, minimum ~3 years
+Walk-forward configuration per SPEC.md: expanding window, minimum ~3 years
 of training sessions (756), GARCH refit monthly. Forecast rows are keyed by
 the session being forecast; ``var_forecast`` is daily variance in RETURN
 units (see db/migrations/004_forecasts.sql).
 
 ^VIX is excluded by default: it is reference data and is never modeled as a
-tradable asset (CLAUDE.md data decisions). Pass --tickers to override.
+tradable asset (SPEC.md data decisions). Pass --tickers to override.
 """
 
 from __future__ import annotations
@@ -32,7 +32,7 @@ logger = logging.getLogger(__name__)
 EWMA_TAG = "ewma_094"
 GARCH_TAG = "garch_11"
 
-#: ~3 years of NYSE sessions (CLAUDE.md: minimum ~3y train).
+#: ~3 years of NYSE sessions (SPEC.md: minimum ~3y train).
 MIN_TRAIN_SESSIONS = 756
 
 NON_MODELED_TICKERS = ("^VIX",)
