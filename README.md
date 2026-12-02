@@ -5,8 +5,9 @@
 Next-day **volatility forecasting and Value-at-Risk backtesting** for a basket of US
 equities and indices: a PostgreSQL pipeline from raw OHLCV to walk-forward forecasts
 (EWMA → GARCH(1,1) → HAR-RV → LightGBM), 1-day parametric VaR with Kupiec coverage
-tests, and a dashboard-ready SQL surface. Every result below regenerates from the
-database by one command.
+tests, and a dashboard-ready SQL surface. The results tables below are generated from
+the database by `volrisk.evaluate.ablation --write-readme` and
+`volrisk.risk.backtest --write-readme`; the commentary around them is written by hand.
 
 > **Positioning.** This is a risk analytics project. The intellectual core is the
 > distinction that volatility is predictable while returns are not — we forecast risk,
@@ -354,7 +355,7 @@ effect; it just had the sign of the benefit backwards.
 A second methodological point, in the same spirit: prediction (iv) was *technically*
 confirmed (11/56 → 10/56 independence rejections at 99%) and is **not claimed as
 support**, because the power caveat registered beside it explains it away — mean 99%
-breaches fall 54.1 → 42.7, so a one-rejection move against a 21% fall in events cannot
+breaches fall 54.1 → 42.6, so a one-rejection move against a 21% fall in events cannot
 distinguish "more independent" from "fewer events in which to detect dependence".
 
 <!-- STUDENTT:BEGIN -->
@@ -476,7 +477,7 @@ flowchart LR
     FEAT --> DASH
 
     NIGHTLY["Nightly job (GitHub Actions, manual run;<br/>needs a hosted DATABASE_URL): runs the<br/>whole chain; canaries are exit codes"] -.orchestrates.-> LZ
-    CI["CI on every push: ruff lint+format,<br/>118 tests incl. DB integration<br/>against a postgres:16 service"] -.guards.-> RAW
+    CI["CI on every push: ruff lint+format,<br/>147 tests (149 with the tracking extra)<br/>incl. DB integration against a<br/>postgres:16 service"] -.guards.-> RAW
 ```
 
 **Landing-zone semantics.** The database is the system of record; the parquet landing
@@ -612,7 +613,7 @@ credentials from `.env`; `docker compose ps` until healthy.
 | `uv run python -m volrisk.models.baselines` | walk-forward EWMA + GARCH | ~30 s | `GARCH convergence: … 0 fallback(s)` |
 | `uv run python -m volrisk.models.feature_models` | walk-forward HAR-RV + LightGBM (+VIX) | 4–13 min | `floored predictions (canary…): 0`; HAR elasticities ≈ 0.2–0.4 |
 | `uv run python -m volrisk.evaluate.ablation --write-readme` | QLIKE/RMSE → DB + README | ~5 s | the ablation tables above |
-| `uv run python -m volrisk.risk.backtest --write-readme` | VaR + Kupiec → DB + README | ~10 s | the coverage tables above, 3× CONFIRMED |
+| `uv run python -m volrisk.risk.backtest --write-readme` | VaR + Kupiec → DB + README | ~2 min | the coverage tables above, 3× CONFIRMED |
 | `uv run python -m volrisk.tracking` | log the evaluation to MLflow (optional extra) | ~8 s | `logged MLflow run: <id>` |
 | `uv run --env-file .env pytest` | full suite incl. DB integration | ~40–60 s | `147 passed` (without `.env`, DB tests skip) |
 
@@ -665,10 +666,10 @@ Honest residuals, each measured or dated rather than asserted:
 2. **Kupiec's POF test has low power at 99%** with n ≈ 1,760 (~17.6 expected breaches):
    non-rejection there is weak evidence, not proof. Kupiec also tests *frequency* only;
    the **Christoffersen independence test is now implemented** (see above) and inherits
-   the same power problem at 99%, where the median n_11 is 2. A further caveat the
-   results exposed: roughly half of all independence rejections are *anti*-clustering
-   (breaches too evenly spaced), so "rejects independence" and "clusters in crises" are
-   not the same claim.
+   the same power problem at 99%, where the median n_11 is 1 across all 112 series (2
+   across the five base models). A further caveat the results exposed: roughly half of
+   all independence rejections are *anti*-clustering (breaches too evenly spaced), so
+   "rejects independence" and "clusters in crises" are not the same claim.
 3. **Range vs close-to-close variance are different targets.** Garman–Klass measures the
    intraday session range and omits the overnight gap; model rankings flip with the
    evaluation proxy (see Proxy robustness above). This gap is why the `_cal` calibration
