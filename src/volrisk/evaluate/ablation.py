@@ -99,7 +99,7 @@ def markdown_report(metrics: pd.DataFrame) -> str:
     )
     if uniform:
         meta = (
-            f"Evaluation set: the per-ticker INTERSECTION of every model's forecast dates — "
+            f"Evaluation set: the per-ticker INTERSECTION of every model's forecast dates, "
             f"identical for all models by construction: n = {int(n_vals.iloc[0])} sessions "
             f"per ticker, {spans['eval_start'].iloc[0]} to {spans['eval_end'].iloc[0]}."
         )

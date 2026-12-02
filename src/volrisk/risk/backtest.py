@@ -376,12 +376,12 @@ def _verdicts(coverage: pd.DataFrame) -> list[str]:
     return [
         "**Outcomes vs pre-registered predictions:**",
         "",
-        f"- (i) GK-target models under-cover at 95%: **{verdict(gk95 >= 0.06)}** — avg breach "
+        f"- (i) GK-target models under-cover at 95%: **{verdict(gk95 >= 0.06)}**; avg breach "
         f"rate {gk95 * 100:.1f}% vs 5% nominal, all reject Kupiec.",
-        f"- (ii) All base models under-cover at 99%: **{verdict(bool((rate99 > 0.01).all()))}** — "
+        f"- (ii) All base models under-cover at 99%: **{verdict(bool((rate99 > 0.01).all()))}**; "
         f"every model's avg 99% rate exceeds 1% (least-bad {rate99.min() * 100:.1f}%); the "
         "normal-quantile fat-tail limitation, measured.",
-        f"- (iii) GARCH/EWMA closest to nominal at 95%: **{verdict(base_dev < gk_dev)}** — their "
+        f"- (iii) GARCH/EWMA closest to nominal at 95%: **{verdict(base_dev < gk_dev)}**; their "
         f"avg 95% rate {base95 * 100:.1f}% is {base_dev * 100:.1f}pp off nominal vs "
         f"{gk_dev * 100:.1f}pp for the GK-target models.",
         "",
@@ -397,11 +397,11 @@ def render_report(coverage: pd.DataFrame, calibrated: bool) -> str:
         f"n = {n} sessions, {start} to {end}. Cells show observed breaches (rate); "
         f"† = Kupiec rejects correct coverage at 5%.",
         "",
-        f"**95% VaR** — expected {TAIL_PROB[95] * n:.1f} breaches / {n} sessions",
+        f"**95% VaR**: expected {TAIL_PROB[95] * n:.1f} breaches / {n} sessions",
         "",
         _coverage_table(coverage, 95, list(BASE_MODEL_ORDER)),
         "",
-        f"**99% VaR** — expected {TAIL_PROB[99] * n:.1f} breaches / {n} sessions",
+        f"**99% VaR**: expected {TAIL_PROB[99] * n:.1f} breaches / {n} sessions",
         "",
         _coverage_table(coverage, 99, list(BASE_MODEL_ORDER)),
     ]
@@ -412,11 +412,11 @@ def render_report(coverage: pd.DataFrame, calibrated: bool) -> str:
             "**Calibrated GK-target variants** (session-range variance rescaled to "
             "close-to-close by the walk-forward, training-only ratio c = mean(r^2)/mean(gk_var)).",
             "",
-            f"*95% VaR — expected {TAIL_PROB[95] * n:.1f} breaches*",
+            f"*95% VaR: expected {TAIL_PROB[95] * n:.1f} breaches*",
             "",
             _coverage_table(coverage, 95, cal_models),
             "",
-            f"*99% VaR — expected {TAIL_PROB[99] * n:.1f} breaches*",
+            f"*99% VaR: expected {TAIL_PROB[99] * n:.1f} breaches*",
             "",
             _coverage_table(coverage, 99, cal_models),
         ]
@@ -505,23 +505,23 @@ def _independence_verdicts(coverage: pd.DataFrame) -> list[str]:
         "**Outcomes vs pre-registered predictions:**",
         "",
         f"- (i) GARCH-family models pass independence more often: "
-        f"**{'CONFIRMED' if g_rej / g_n < k_rej / k_n else 'not confirmed'}** — "
+        f"**{'CONFIRMED' if g_rej / g_n < k_rej / k_n else 'not confirmed'}**; "
         f"ewma_094 + garch_11 reject {g_rej}/{g_n} tests, the GK-target models "
         f"{k_rej}/{k_n}. **Population: the {n_base + len(gk_base)} BASE variants only** "
         f"({n_base} + {len(gk_base)} models x {n_tick} tickers x 2 levels = "
         f"{g_n} + {k_n} tests), because that is the population the prediction was "
-        f"registered over — the _cal and _t variants did not exist yet. These two "
+        f"registered over (the _cal and _t variants did not exist yet). These two "
         f"denominators therefore will NOT be found by adding up the tables below, "
         f"which cover all variants; every other number in this section will be.",
         f"- (ii) Failures concentrate at 95%: "
-        f"**{'CONFIRMED' if at95 > at99 else 'not confirmed'}** — {at95} rejections at "
+        f"**{'CONFIRMED' if at95 > at99 else 'not confirmed'}**; {at95} rejections at "
         f"95% vs {at99} at 99% (directional, not overwhelming).",
-        f"- (iii) The 99% test is underpowered: **supported** — median n_11 at 99% is "
+        f"- (iii) The 99% test is underpowered: **supported**; median n_11 at 99% is "
         f"{n11_99:.0f}, so most series carry almost no information about clustering; "
         f"non-rejection there is not evidence of independence.",
         "",
         f"**Surprise worth stating:** only **{clustering} of {len(rejected)}** rejections "
-        f"are clustering (pi_11 > pi_01). The other **{anti}** are *anti*-clustering — "
+        f"are clustering (pi_11 > pi_01). The other **{anti}** are *anti*-clustering: "
         f"breaches spaced too regularly to be independent. Rejection is therefore not a "
         f"synonym for clustering, and an eyeball of the breach chart would likely not "
         f"flag the anti-clustered cases at all.",
@@ -544,15 +544,15 @@ def render_independence_report(coverage: pd.DataFrame, calibrated: bool) -> str:
         "Cells show **n_11 / p-value**: n_11 is the count of breaches immediately "
         "following a breach (the clustering signal), p is Christoffersen's LR_ind "
         "(chi-square(1), H0 = independence). ‡ = independence rejected at 5%. The two "
-        "right-hand columns count each variant's rejections across the seven tickers — "
+        "right-hand columns count each variant's rejections across the seven tickers: "
         "of independence, and of the joint conditional-coverage test "
-        "LR_cc = LR_uc + LR_ind (chi-square(2)) — and the TOTAL row is their sum.",
+        "LR_cc = LR_uc + LR_ind (chi-square(2)). The TOTAL row is their sum.",
         "",
-        "**95% VaR — independence**",
+        "**95% VaR: independence**",
         "",
         _independence_table(coverage, 95, models),
         "",
-        "**99% VaR — independence**",
+        "**99% VaR: independence**",
         "",
         _independence_table(coverage, 99, models),
     ]
@@ -590,23 +590,23 @@ def _student_t_verdicts(coverage: pd.DataFrame, models: list[str]) -> list[str]:
         "**Outcomes vs pre-registered predictions:**",
         "",
         f"- (i) 99% under-coverage narrows materially: "
-        f"**{'CONFIRMED' if narrowed else 'NOT confirmed'}** — average 99% breach rate "
+        f"**{'CONFIRMED' if narrowed else 'NOT confirmed'}**; average 99% breach rate "
         f"{n99['rate'] * 100:.2f}% (normal) -> {t99['rate'] * 100:.2f}% (t) against 1% "
         f"nominal; Kupiec rejections {n99['kupiec_rej']}/{n99['n']} -> "
         f"{t99['kupiec_rej']}/{t99['n']}.",
         f"- (ii) 95% coverage degrades toward over-coverage: "
-        f"**{'CONFIRMED' if toward_over else 'NOT confirmed'}** — average 95% breach rate "
+        f"**{'CONFIRMED' if toward_over else 'NOT confirmed'}**; average 95% breach rate "
         f"{n95['rate'] * 100:.2f}% (normal) -> {t95['rate'] * 100:.2f}% (t); Kupiec "
         f"rejections {n95['kupiec_rej']}/{n95['n']} -> {t95['kupiec_rej']}/{t95['n']}.",
         f"- (iii) estimated df lands in 3-8: "
-        f"**{'CONFIRMED' if in_range >= 0.5 else 'NOT confirmed'}** — median df "
+        f"**{'CONFIRMED' if in_range >= 0.5 else 'NOT confirmed'}**; median df "
         f"{df_med:.2f}, range {df_lo:.2f}-{df_hi:.2f}, {in_range * 100:.0f}% of "
         f"the {len(dfs)} (ticker, model) series inside 3-8. This {df_med:.2f} is the "
         "median of each series' OWN median df over its whole walk-forward path, "
-        "**clamped months included** — distinct from the interior-only median quoted "
+        "**clamped months included**. It is distinct from the interior-only median quoted "
         "in the clamp-rate note below, which medians individual unclamped refits.",
         f"- (iv) fewer independence rejections at 99% under t: "
-        f"**{'CONFIRMED' if fewer_ind else 'NOT confirmed'}** — {n99['ind_rej']}/{n99['n']} "
+        f"**{'CONFIRMED' if fewer_ind else 'NOT confirmed'}**; {n99['ind_rej']}/{n99['n']} "
         f"(normal) -> {t99['ind_rej']}/{t99['n']} (t). Read with the power caveat "
         f"registered alongside it: mean 99% breaches fall {n99['breaches']:.1f} -> "
         f"{t99['breaches']:.1f}, so part of any drop is fewer events to detect "
@@ -649,11 +649,11 @@ def render_student_t_report(coverage: pd.DataFrame, calibrated: bool) -> str:
         "MLE on standardized residuals at each monthly refit (training data only). "
         "Nominal breach rates are 5% and 1%.",
         "",
-        "**95% VaR — normal vs Student-t**",
+        "**95% VaR: normal vs Student-t**",
         "",
         _t_comparison_table(coverage, 95, models),
         "",
-        "**99% VaR — normal vs Student-t**",
+        "**99% VaR: normal vs Student-t**",
         "",
         _t_comparison_table(coverage, 99, models),
     ]

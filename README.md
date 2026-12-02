@@ -21,7 +21,7 @@ monthly refits) — no random splits, no tuning; every forecast uses information
 the previous session. `lgbm_vix` adds lagged ^VIX level/change as exogenous regressors.
 
 <!-- ABLATION:BEGIN -->
-Evaluation set: the per-ticker INTERSECTION of every model's forecast dates — identical for all models by construction: n = 1762 sessions per ticker, 2019-07-15 to 2026-07-17. Realized-variance proxy: Garman-Klass. Lower is better; row-best in bold.
+Evaluation set: the per-ticker INTERSECTION of every model's forecast dates, identical for all models by construction: n = 1762 sessions per ticker, 2019-07-15 to 2026-07-17. Realized-variance proxy: Garman-Klass. Lower is better; row-best in bold.
 
 **QLIKE (primary)**
 
@@ -115,13 +115,13 @@ variance, and re-runs Kupiec on them.
 <!-- VAR:BEGIN -->
 **Outcomes vs pre-registered predictions:**
 
-- (i) GK-target models under-cover at 95%: **CONFIRMED** — avg breach rate 9.8% vs 5% nominal, all reject Kupiec.
-- (ii) All base models under-cover at 99%: **CONFIRMED** — every model's avg 99% rate exceeds 1% (least-bad 1.8%); the normal-quantile fat-tail limitation, measured.
-- (iii) GARCH/EWMA closest to nominal at 95%: **CONFIRMED** — their avg 95% rate 5.3% is 0.3pp off nominal vs 4.8pp for the GK-target models.
+- (i) GK-target models under-cover at 95%: **CONFIRMED**; avg breach rate 9.8% vs 5% nominal, all reject Kupiec.
+- (ii) All base models under-cover at 99%: **CONFIRMED**; every model's avg 99% rate exceeds 1% (least-bad 1.8%); the normal-quantile fat-tail limitation, measured.
+- (iii) GARCH/EWMA closest to nominal at 95%: **CONFIRMED**; their avg 95% rate 5.3% is 0.3pp off nominal vs 4.8pp for the GK-target models.
 
 Backtest window: per-ticker intersection of every base model's forecast dates, n = 1762 sessions, 2019-07-15 to 2026-07-17. Cells show observed breaches (rate); † = Kupiec rejects correct coverage at 5%.
 
-**95% VaR** — expected 88.1 breaches / 1762 sessions
+**95% VaR**: expected 88.1 breaches / 1762 sessions
 
 | ticker | ewma_094 | garch_11 | har_rv | lgbm | lgbm_vix |
 |---|---|---|---|---|---|
@@ -135,7 +135,7 @@ Backtest window: per-ticker intersection of every base model's forecast dates, n
 | **AVERAGE** | 95.4 | 91.9 | 144.6 | 191.3 | 183.6 |
 | **Kupiec rejects (/7)** | 1 | 1 | 7 | 7 | 7 |
 
-**99% VaR** — expected 17.6 breaches / 1762 sessions
+**99% VaR**: expected 17.6 breaches / 1762 sessions
 
 | ticker | ewma_094 | garch_11 | har_rv | lgbm | lgbm_vix |
 |---|---|---|---|---|---|
@@ -151,7 +151,7 @@ Backtest window: per-ticker intersection of every base model's forecast dates, n
 
 **Calibrated GK-target variants** (session-range variance rescaled to close-to-close by the walk-forward, training-only ratio c = mean(r^2)/mean(gk_var)).
 
-*95% VaR — expected 88.1 breaches*
+*95% VaR: expected 88.1 breaches*
 
 | ticker | har_rv_cal | lgbm_cal | lgbm_vix_cal |
 |---|---|---|---|
@@ -165,7 +165,7 @@ Backtest window: per-ticker intersection of every base model's forecast dates, n
 | **AVERAGE** | 78.9 | 112.9 | 108.4 |
 | **Kupiec rejects (/7)** | 2 | 5 | 4 |
 
-*99% VaR — expected 17.6 breaches*
+*99% VaR: expected 17.6 breaches*
 
 | ticker | har_rv_cal | lgbm_cal | lgbm_vix_cal |
 |---|---|---|---|
@@ -202,17 +202,17 @@ results block below was empty in the registering commit):
 <!-- INDEPENDENCE:BEGIN -->
 **Outcomes vs pre-registered predictions:**
 
-- (i) GARCH-family models pass independence more often: **CONFIRMED** — ewma_094 + garch_11 reject 1/28 tests, the GK-target models 16/42. **Population: the 5 BASE variants only** (2 + 3 models x 7 tickers x 2 levels = 28 + 42 tests), because that is the population the prediction was registered over — the _cal and _t variants did not exist yet. These two denominators therefore will NOT be found by adding up the tables below, which cover all variants; every other number in this section will be.
-- (ii) Failures concentrate at 95%: **CONFIRMED** — 27 rejections at 95% vs 21 at 99% (directional, not overwhelming).
-- (iii) The 99% test is underpowered: **supported** — median n_11 at 99% is 1, so most series carry almost no information about clustering; non-rejection there is not evidence of independence.
+- (i) GARCH-family models pass independence more often: **CONFIRMED**; ewma_094 + garch_11 reject 1/28 tests, the GK-target models 16/42. **Population: the 5 BASE variants only** (2 + 3 models x 7 tickers x 2 levels = 28 + 42 tests), because that is the population the prediction was registered over (the _cal and _t variants did not exist yet). These two denominators therefore will NOT be found by adding up the tables below, which cover all variants; every other number in this section will be.
+- (ii) Failures concentrate at 95%: **CONFIRMED**; 27 rejections at 95% vs 21 at 99% (directional, not overwhelming).
+- (iii) The 99% test is underpowered: **supported**; median n_11 at 99% is 1, so most series carry almost no information about clustering; non-rejection there is not evidence of independence.
 
-**Surprise worth stating:** only **27 of 48** rejections are clustering (pi_11 > pi_01). The other **21** are *anti*-clustering — breaches spaced too regularly to be independent. Rejection is therefore not a synonym for clustering, and an eyeball of the breach chart would likely not flag the anti-clustered cases at all.
+**Surprise worth stating:** only **27 of 48** rejections are clustering (pi_11 > pi_01). The other **21** are *anti*-clustering: breaches spaced too regularly to be independent. Rejection is therefore not a synonym for clustering, and an eyeball of the breach chart would likely not flag the anti-clustered cases at all.
 
 **Population for every figure below except verdict (i):** all 16 model variants x 7 tickers x 2 levels = 224 independence tests. Both tables render all of them, so their reject columns add up to the totals quoted above.
 
-Cells show **n_11 / p-value**: n_11 is the count of breaches immediately following a breach (the clustering signal), p is Christoffersen's LR_ind (chi-square(1), H0 = independence). ‡ = independence rejected at 5%. The two right-hand columns count each variant's rejections across the seven tickers — of independence, and of the joint conditional-coverage test LR_cc = LR_uc + LR_ind (chi-square(2)) — and the TOTAL row is their sum.
+Cells show **n_11 / p-value**: n_11 is the count of breaches immediately following a breach (the clustering signal), p is Christoffersen's LR_ind (chi-square(1), H0 = independence). ‡ = independence rejected at 5%. The two right-hand columns count each variant's rejections across the seven tickers: of independence, and of the joint conditional-coverage test LR_cc = LR_uc + LR_ind (chi-square(2)). The TOTAL row is their sum.
 
-**95% VaR — independence**
+**95% VaR: independence**
 
 | model | AAPL | JPM | MSFT | NVDA | TSLA | XOM | ^GSPC | ind rejects | LR_cc rejects |
 |---|---|---|---|---|---|---|---|---|---|
@@ -234,7 +234,7 @@ Cells show **n_11 / p-value**: n_11 is the count of breaches immediately followi
 | lgbm_vix_cal_t | 7 / p=0.877 | 15 / p=0.007 ‡ | 8 / p=0.603 | 3 / p=0.211 | 6 / p=0.012 ‡ | 14 / p=0.180 | 10 / p=0.868 | 2 | 5 |
 | **TOTAL (16 variants x 7 tickers = 112 tests)** | | | | | | | | **27** | **77** |
 
-**99% VaR — independence**
+**99% VaR: independence**
 
 | model | AAPL | JPM | MSFT | NVDA | TSLA | XOM | ^GSPC | ind rejects | LR_cc rejects |
 |---|---|---|---|---|---|---|---|---|---|
@@ -361,14 +361,14 @@ distinguish "more independent" from "fewer events in which to detect dependence"
 <!-- STUDENTT:BEGIN -->
 **Outcomes vs pre-registered predictions:**
 
-- (i) 99% under-coverage narrows materially: **CONFIRMED** — average 99% breach rate 3.07% (normal) -> 2.42% (t) against 1% nominal; Kupiec rejections 51/56 -> 42/56.
-- (ii) 95% coverage degrades toward over-coverage: **NOT confirmed** — average 95% breach rate 7.14% (normal) -> 7.93% (t); Kupiec rejections 34/56 -> 41/56.
-- (iii) estimated df lands in 3-8: **CONFIRMED** — median df 6.42, range 3.50-9.82, 89% of the 56 (ticker, model) series inside 3-8. This 6.42 is the median of each series' OWN median df over its whole walk-forward path, **clamped months included** — distinct from the interior-only median quoted in the clamp-rate note below, which medians individual unclamped refits.
-- (iv) fewer independence rejections at 99% under t: **CONFIRMED** — 11/56 (normal) -> 10/56 (t). Read with the power caveat registered alongside it: mean 99% breaches fall 54.1 -> 42.6, so part of any drop is fewer events to detect dependence in, not more independence.
+- (i) 99% under-coverage narrows materially: **CONFIRMED**; average 99% breach rate 3.07% (normal) -> 2.42% (t) against 1% nominal; Kupiec rejections 51/56 -> 42/56.
+- (ii) 95% coverage degrades toward over-coverage: **NOT confirmed**; average 95% breach rate 7.14% (normal) -> 7.93% (t); Kupiec rejections 34/56 -> 41/56.
+- (iii) estimated df lands in 3-8: **CONFIRMED**; median df 6.42, range 3.50-9.82, 89% of the 56 (ticker, model) series inside 3-8. This 6.42 is the median of each series' OWN median df over its whole walk-forward path, **clamped months included**. It is distinct from the interior-only median quoted in the clamp-rate note below, which medians individual unclamped refits.
+- (iv) fewer independence rejections at 99% under t: **CONFIRMED**; 11/56 (normal) -> 10/56 (t). Read with the power caveat registered alongside it: mean 99% breaches fall 54.1 -> 42.6, so part of any drop is fewer events to detect dependence in, not more independence.
 
 Same variance forecasts, different quantile: a Student-t scaled so its variance equals the model's forecast, with degrees of freedom estimated by MLE on standardized residuals at each monthly refit (training data only). Nominal breach rates are 5% and 1%.
 
-**95% VaR — normal vs Student-t**
+**95% VaR: normal vs Student-t**
 
 | model | normal rate | t rate | normal Kupiec rejects | t Kupiec rejects | median df |
 |---|---|---|---|---|---|
@@ -381,7 +381,7 @@ Same variance forecasts, different quantile: a Student-t scaled so its variance 
 | lgbm_cal | 6.41% | 7.28% | 5/7 | 6/7 | 5.75 |
 | lgbm_vix_cal | 6.15% | 7.03% | 4/7 | 6/7 | 6.08 |
 
-**99% VaR — normal vs Student-t**
+**99% VaR: normal vs Student-t**
 
 | model | normal rate | t rate | normal Kupiec rejects | t Kupiec rejects | median df |
 |---|---|---|---|---|---|
