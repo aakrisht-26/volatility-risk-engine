@@ -1,7 +1,6 @@
 # Volatility Risk Engine
 
 [![CI](https://github.com/aakrisht-26/volatility-risk-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/aakrisht-26/volatility-risk-engine/actions/workflows/ci.yml)
-[![Nightly pipeline](https://github.com/aakrisht-26/volatility-risk-engine/actions/workflows/nightly.yml/badge.svg)](https://github.com/aakrisht-26/volatility-risk-engine/actions/workflows/nightly.yml)
 
 Next-day **volatility forecasting and Value-at-Risk backtesting** for a basket of US
 equities and indices: a PostgreSQL pipeline from raw OHLCV to walk-forward forecasts
@@ -476,7 +475,7 @@ flowchart LR
     CLEAN --> DASH
     FEAT --> DASH
 
-    NIGHTLY["Nightly job (GitHub Actions cron,<br/>activation pending) — runs the whole<br/>chain; canaries are exit codes"] -.orchestrates.-> LZ
+    NIGHTLY["Nightly job (GitHub Actions, manual run;<br/>needs a hosted DATABASE_URL): runs the<br/>whole chain; canaries are exit codes"] -.orchestrates.-> LZ
     CI["CI on every push: ruff lint+format,<br/>118 tests incl. DB integration<br/>against a postgres:16 service"] -.guards.-> RAW
 ```
 
@@ -526,38 +525,22 @@ included: `har_rv_cal_t` for accuracy of the risk *level*, `garch_11` for breach
 
 ## Automation (Step 11)
 
-> **Status: built and rehearsed end to end — activation pending.** The full nightly job
-> ran locally with exit 0, all canaries zero; the scheduled workflow is **deliberately
-> disabled** until the Neon activation checklist (recorded in SPEC.md) is executed, so
-> the Nightly badge above reflects a paused schedule, not a failure. No nightly runs
-> are live yet.
+> **Status: not scheduled.** The nightly job is built and was rehearsed end to end
+> locally (exit 0, all canaries zero). It needs a hosted Postgres in the `DATABASE_URL`
+> secret, which was never set, so its scheduled runs from 2026-07-17 to 2026-09-29
+> failed at the first step and GitHub then disabled the schedule. The same job runs
+> anywhere with `uv run python -m volrisk.ingest.daily_update`.
 
-<!-- ACTIVATION:PENDING — after the first green scheduled cron run, replace the Status
-     blockquote above with:
-     > **Status: live.** The nightly job has run on schedule since YYYY-MM-DD (first
-     > green cron run: <link to Actions run>); the badge above reflects the latest run.
-     Also update the Dashboard section if Power BI has been re-pointed to Neon. -->
+The workflow ([nightly.yml](.github/workflows/nightly.yml)) now has only its manual
+trigger (`workflow_dispatch`). The job runs the whole pipeline: migrate → fetch (full
+anchored backfill via the yfinance → Stooq fallback chain) → validate → load → clean →
+features → all forecasts → VaR backtest.
 
-A scheduled GitHub Actions job ([nightly.yml](.github/workflows/nightly.yml)) runs the
-whole pipeline every trading day: migrate → fetch (full anchored backfill via the
-yfinance → Stooq fallback chain) → validate → load → clean → features → all forecasts →
-VaR backtest. One command runs it anywhere: `uv run python -m volrisk.ingest.daily_update`.
-
-**Schedule.** `30 22 * * 1-5` (22:30 UTC, Mon–Fri): NYSE closes 16:00 ET = 20:00 UTC
-(EDT) / 21:00 UTC (EST), so one year-round cron line gives 1.5–2.5 h of slack for
-Yahoo's final daily prints and finishes long before the next open. GitHub auto-disables
-scheduled workflows after ~60 days without repo activity; it emails a warning first and
-the workflow keeps a `workflow_dispatch` trigger for manual runs and re-enabling.
-
-**Target host: Neon serverless Postgres free tier** (verified from
-[neon.com/docs/introduction/plans](https://neon.com/docs/introduction/plans),
-2026-07-17): $0/month — 100 CU-hours/project/month (autoscaling up to 2 CU), 0.5 GB
-storage/project, 5 GB egress/month, scale-to-zero after 5 min. **Known edge:**
-exhausting CU-hours or egress suspends compute until the next billing period; our
-footprint sits at roughly 10% of the allowances, so the cutoff is documented, not
-expected. Local Postgres on port 5433 remains the dev/test DB; the cloud DB is seeded
-by **replaying the pipeline from the anchor**, which doubles as the landing-zone
-replayability proof.
+**The removed schedule.** The cron line was `30 22 * * 1-5` (22:30 UTC, Monday to
+Friday): NYSE closes 16:00 ET = 20:00 UTC (EDT) / 21:00 UTC (EST), so one year-round
+line gave 1.5 to 2.5 h of slack for Yahoo's final daily prints and finished long before
+the next open. GitHub disables a scheduled workflow after about 60 days without
+repository activity.
 
 ## Experiment tracking (optional)
 
