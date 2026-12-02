@@ -1,22 +1,22 @@
 # Nightly pipeline (Step 11, architecture option (a)).
 #
-# Schedule reasoning: NYSE closes 16:00 ET = 20:00 UTC (EDT) / 21:00 UTC (EST).
-# 22:30 UTC gives 1.5-2.5 h of slack for Yahoo's final daily prints in both DST
-# regimes with one year-round cron line, and finishes long before the next
-# open. Mon-Fri only: each session's close falls on the same UTC weekday.
+# Manual runs only (workflow_dispatch). The job needs a hosted Postgres in
+# the DATABASE_URL secret, which was never set, so the weekday schedule
+# (cron "30 22 * * 1-5") failed on every run from 2026-07-17 to 2026-09-29
+# until GitHub disabled it for inactivity. The schedule trigger was then
+# removed; set the secret before adding one again.
 #
-# GitHub disables scheduled workflows after ~60 days without repo activity.
-# Mitigation: workflow_dispatch stays available for manual runs/re-enable, the
-# repo remains active through Step 13, and GitHub emails a warning before
-# disabling — documented in the README.
+# Why that cron line: NYSE closes 16:00 ET = 20:00 UTC (EDT) / 21:00 UTC
+# (EST), so 22:30 UTC gives 1.5-2.5 h of slack for Yahoo's final daily prints
+# in both DST regimes, and Mon-Fri suffices because each session closes on
+# the same UTC weekday. GitHub disables a scheduled workflow after ~60 days
+# without repository activity.
 name: Nightly pipeline
 
 on:
-  schedule:
-    - cron: "30 22 * * 1-5"
   workflow_dispatch: {}
 
-concurrency: nightly  # a delayed cron never overlaps a manual run
+concurrency: nightly  # two manual runs never overlap
 
 jobs:
   nightly:
