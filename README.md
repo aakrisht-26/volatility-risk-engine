@@ -705,3 +705,13 @@ SQL views built)
 
 Roadmap, working agreements, and every recorded decision: [SPEC.md](SPEC.md).
 Dashboard build spec: [docs/powerbi_spec.md](docs/powerbi_spec.md).
+
+## Data and license
+
+Prices come from Yahoo Finance through the unofficial yfinance library. The all-in-one
+job (`volrisk.ingest.daily_update`) falls back to Stooq for any ticker that yfinance fails
+to fetch and flags those rows in `raw.daily_bars.source`. No market data is stored in this
+repository apart from a few sample rows used as test fixtures (`tests/fixtures/`): the
+landing zone `data/raw/` is gitignored, so a fresh clone fetches its own copy.
+
+The code is under the MIT License; see [LICENSE](LICENSE).
