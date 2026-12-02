@@ -1,7 +1,7 @@
 # Volatility Risk Engine: specification and decision log
 
 ## What this project is
-An automated market risk analytics system. It ingests daily OHLCV data for a basket of equities and indices via API, stores and transforms it in PostgreSQL, forecasts next-day volatility with an ablation ladder of models (EWMA → GARCH(1,1) → HAR-RV → LightGBM), converts forecasts into 1-day Value-at-Risk with coverage backtesting, and feeds a live Power BI dashboard. Flagship portfolio project — every choice should reflect industry-standard practice, not notebook shortcuts.
+An automated market risk analytics system. It ingests daily OHLCV data for a basket of equities and indices via API, stores and transforms it in PostgreSQL, forecasts next-day volatility with an ablation ladder of models (EWMA → GARCH(1,1) → HAR-RV → LightGBM), converts forecasts into 1-day Value-at-Risk with coverage backtesting, and exposes SQL views for a Power BI dashboard. Flagship portfolio project: every choice should reflect industry-standard practice, not notebook shortcuts.
 
 ## Positioning rule (non-negotiable)
 This is a RISK ANALYTICS project. Nothing in this repo — code, comments, docstrings, commit messages, README — may be framed as trading signals, price prediction, or investment advice. The intellectual core is the distinction: volatility is predictable, returns are not. We forecast risk, never direction.

@@ -498,30 +498,20 @@ impossible on valid OHLC — a fired canary means bad data leaked past validatio
 floored predictions, and GARCH fallback/unconverged refits are all zero in a healthy
 run and fail the nightly job loudly when they aren't.
 
-## Dashboard (Step 12 — build in progress)
+## Dashboard surface (SQL views)
 
-The Power BI *surface* is live in the database: six views in the `dashboard` schema
-(migration 009) so the report re-points from dev Postgres to the cloud by editing two
-Power Query parameters. The page-by-page build spec with exact DAX is
-[docs/powerbi_spec.md](docs/powerbi_spec.md). Model crown, **settled 2026-07-22**:
+Six views in the `dashboard` schema (migration 009) are the data surface for a Power BI
+report, and [docs/powerbi_spec.md](docs/powerbi_spec.md) specifies its five pages with
+exact DAX. The report file itself is not part of this repository. Re-pointing the report
+from a local Postgres to a hosted one means editing two Power Query parameters.
+
+Model crown, **settled 2026-07-22**:
 **`har_rv_cal_t` featured, `garch_11` as stated benchmark**. It was decided on the
 stored direction-split Christoffersen evidence, Kupiec coverage and capital cost — not
 on the rendered page — and `garch_11`'s independence advantage (**0/7 rejections at
 both levels** against har_rv_cal's 2/7) is stated wherever the crown is stated, here
 included: `har_rv_cal_t` for accuracy of the risk *level*, `garch_11` for breach
 *timing*.
-
-**The PBIX has not been built yet; no dashboard exists to screenshot.** Placeholders:
-
-<!-- SCREENSHOTS:PENDING — when the PBIX pages render, drop images into docs/img/ and
-     replace the list items below with ![caption](docs/img/<name>.png); keep captions. -->
-- *(screenshot pending)* **Overview** — live next-session VaR per ticker; featured
-  har_rv_cal_t vs benchmark garch_11; data-freshness cards.
-- *(screenshot pending)* **Forecast vs realized** — annualized vol lines per ticker/model.
-- *(screenshot pending)* **VaR breach tracker** — returns vs −VaR bands with breach
-  markers; cumulative breaches vs expected. The crown page.
-- *(screenshot pending)* **Model ablation** — QLIKE/RMSE matrices.
-- *(screenshot pending)* **Vol regime timeline** — 21-day vol percentile regimes.
 
 ## Automation (Step 11)
 
@@ -708,7 +698,8 @@ Honest residuals, each measured or dated rather than asserted:
 
 Python 3.12 managed with [uv](https://docs.astral.sh/uv/) · PostgreSQL 16 · SQLAlchemy 2 +
 psycopg 3 · pandas / numpy · pandera · arch · scikit-learn · LightGBM ·
-pandas-market-calendars · pytest · ruff · GitHub Actions · Power BI (build in progress)
+pandas-market-calendars · pytest · ruff · GitHub Actions · Power BI (report specified;
+SQL views built)
 
 Roadmap, working agreements, and every recorded decision: [SPEC.md](SPEC.md).
 Dashboard build spec: [docs/powerbi_spec.md](docs/powerbi_spec.md).
