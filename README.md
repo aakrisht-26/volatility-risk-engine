@@ -10,14 +10,14 @@ the database by `volrisk.evaluate.ablation --write-readme` and
 `volrisk.risk.backtest --write-readme`; the commentary around them is written by hand.
 
 > **Positioning.** This is a risk analytics project. The intellectual core is the
-> distinction that volatility is predictable while returns are not — we forecast risk,
+> distinction that volatility is predictable while returns are not: we forecast risk,
 > never direction. Nothing in this repository is a trading signal, a price prediction,
 > or investment advice.
 
-## Results — forecast accuracy (ablation)
+## Results: forecast accuracy (ablation)
 
 Five models, walk-forward only (expanding window, ≥3 years of training sessions,
-monthly refits) — no random splits, no tuning; every forecast uses information through
+monthly refits): no random splits, no tuning; every forecast uses information through
 the previous session. `lgbm_vix` adds lagged ^VIX level/change as exogenous regressors.
 
 <!-- ABLATION:BEGIN -->
@@ -54,16 +54,16 @@ Evaluation set: the per-ticker INTERSECTION of every model's forecast dates, ide
 
 **Modeling note (why the regressions fit log variance).** v1 fit the regression models
 on variance *levels*; in calm regimes they emitted a handful of near-zero (HAR: even
-negative, floored) forecasts, and QLIKE — asymmetric by design, punishing variance
-under-forecasts hardest, which is the right asymmetry for risk work — blew up on
+negative, floored) forecasts, and QLIKE (asymmetric by design, punishing variance
+under-forecasts hardest, which is the right asymmetry for risk work) blew up on
 exactly those dates (JPM HAR-RV: 755.6 with them, 0.29 without). v2 therefore fits
 `ln(variance)` and maps back with the lognormal half-variance correction
 `exp(m + s^2/2)` (s^2 = training-residual variance in log space, re-estimated at each
 refit); raw exponentiation would target the conditional *median* and systematically
-under-forecast the mean — the direction QLIKE punishes most. HAR-RV uses Corsi's
+under-forecast the mean, the direction QLIKE punishes most. HAR-RV uses Corsi's
 log-log form (ln components as regressors, coefficients are elasticities): a log
 target over *level* features put spike-day component values straight into the
-exponent and produced astronomical over-forecasts — QLIKE's logarithmic over-forecast
+exponent and produced astronomical over-forecasts. QLIKE's logarithmic over-forecast
 penalty barely moved while RMSE detonated, the exact mirror image of the v1 pathology.
 LightGBM keeps level features (trees split, they don't extrapolate). The 1e-8
 positivity floor remains as a canary only: with log-space fits it should never bind
@@ -72,35 +72,35 @@ positivity floor remains as a canary only: with log-space fits it should never b
 **Proxy robustness** (checked 2026-07-12 on the then-current window). Re-scored against
 the noisier squared-return proxy (kept in the features layer for exactly this check),
 the ranking flips: GARCH leads (average QLIKE 1.54) and HAR-RV's sweep does not persist
-(1.67). The two proxies target different variances — Garman-Klass measures the intraday
-range and excludes the overnight gap, while close-to-close squared returns include it —
+(1.67). The two proxies target different variances (Garman-Klass measures the intraday
+range and excludes the overnight gap, while close-to-close squared returns include it),
 so each model family wins on the target it trains on. The forecast set feeding the VaR
 layer is judged against the VaR-relevant (close-to-close) target, not this table alone.
 
-## Results — VaR coverage (Kupiec backtest)
+## Results: VaR coverage (Kupiec backtest)
 
 1-day parametric VaR at 95% and 99% for every model, backtested on the same per-ticker
 intersection window as the ablation (n and span are stated in the results block, which
 regenerates with the data).
 
 **Method.** VaR_α(d) = z_α · sqrt(var_forecast(d)), assuming a **zero-mean** normal
-1-day return — over one trading day the drift (~1e-4) is negligible next to volatility
+1-day return: over one trading day the drift (~1e-4) is negligible next to volatility
 (~1e-2), the standard 1-day parametric-VaR assumption. z₉₅ = 1.645, z₉₉ = 2.326. VaR is
 a positive loss magnitude in log-return units. **Breach convention:** session d breaches
-when the realized close-to-close log return r_d < −VaR_α(d) — the long-position loss
+when the realized close-to-close log return r_d < −VaR_α(d), the long-position loss
 tail. Under the model P(breach) = 1 − α exactly, so expected breaches are 5% and 1% of
 the window (exact counts in the tables).
 
-**Pre-registered predictions** (committed before any results were computed — see git
-history; the results block below was empty in the registering commit):
+**Pre-registered predictions** (committed before any results were computed, as the git
+history shows; the results block below was empty in the registering commit):
 
 1. **(i)** The GK-target models (`har_rv`, `lgbm`, `lgbm_vix`) **under-cover at both
-   levels** — their σ is *session-range* (Garman–Klass) volatility, which omits the
+   levels**: their σ is *session-range* (Garman–Klass) volatility, which omits the
    overnight gap, so it understates close-to-close risk and produces more breaches than
    nominal.
-2. **(ii)** **All models under-cover at 99%** — a normal quantile cannot reach the fat
+2. **(ii)** **All models under-cover at 99%**: a normal quantile cannot reach the fat
    tails of real returns, so the 99% VaR is too small for every model.
-3. **(iii)** **GARCH and EWMA sit closest to nominal at 95%** — their σ is already
+3. **(iii)** **GARCH and EWMA sit closest to nominal at 95%**: their σ is already
    close-to-close, so at the level where the normal tail is least wrong they should be
    near-calibrated.
 
@@ -196,7 +196,7 @@ results block below was empty in the registering commit):
    models, since a conditional-variance recursion adapts within crisis windows.
 2. **(ii)** Failures concentrate at **95%**, where breach counts are large enough for
    the test to have power.
-3. **(iii)** At **99%** the low counts leave the test underpowered — a non-rejection
+3. **(iii)** At **99%** the low counts leave the test underpowered: a non-rejection
    there is not evidence of independence.
 
 <!-- INDEPENDENCE:BEGIN -->
@@ -257,22 +257,22 @@ Cells show **n_11 / p-value**: n_11 is the count of breaches immediately followi
 | **TOTAL (16 variants x 7 tickers = 112 tests)** | | | | | | | | **21** | **92** |
 <!-- INDEPENDENCE:END -->
 
-### The model crown — settled
+### The model crown: settled
 
 **Featured model: `har_rv_cal_t`. Stated benchmark: `garch_11`.** (Ruled 2026-07-22,
 after both stretch results separated the two dimensions cleanly.)
 
-On **coverage** — the primary VaR criterion, because coverage is what the risk number
-claims to deliver — `har_rv_cal_t` is the best-calibrated model in the project: **95%
+On **coverage** (the primary VaR criterion, because coverage is what the risk number
+claims to deliver), `har_rv_cal_t` is the best-calibrated model in the project: **95%
 breach rate 4.94%** (2/7 tickers reject Kupiec) and **99% 1.26%** (**1/7**, down from
-4/7 under the normal quantile). On **independence**, `garch_11` wins outright — **0/7
-rejections at both levels** against har_rv_cal's 2/7 — and that is a real advantage, not
+4/7 under the normal quantile). On **independence**, `garch_11` wins outright (**0/7
+rejections at both levels** against har_rv_cal's 2/7), and that is a real advantage, not
 a rounding error: breaches arriving in bursts are worse than breaches arriving evenly,
 because losses compound faster than capital replenishes. The genuine clustering is
 concentrated in **JPM and XOM**.
 
 The honest framing, and the one the dashboard states wherever the crown appears:
-**`har_rv_cal_t` for accuracy of the risk level, `garch_11` for timing behavior** — a
+**`har_rv_cal_t` for accuracy of the risk level, `garch_11` for timing behavior**; a
 production desk would plausibly run both. `garch_11`'s independence advantage must be
 stated on every page where the crown is stated.
 
@@ -280,16 +280,16 @@ stated on every page where the crown is stated.
 originally to be settled by *eyeballing breach clustering* on the dashboard's VaR page.
 That procedure is underdetermined, for two reasons this test exposed. First, roughly
 half the independence rejections are **anti**-clustering: independence implies random
-arrival, so breaches spaced too regularly reject exactly as bunched ones do — but only
+arrival, so breaches spaced too regularly reject exactly as bunched ones do, but only
 bunching is a risk failure, and an eyeball would read over-regular spacing as healthy.
-Second, the genuine clustering is **ticker-specific** — JPM and XOM show it,
-AAPL/MSFT/NVDA/^GSPC do not — so no single rendered ticker could have settled the
+Second, the genuine clustering is **ticker-specific** (JPM and XOM show it,
+AAPL/MSFT/NVDA/^GSPC do not), so no single rendered ticker could have settled the
 question; whichever one happened to be on screen would have decided it. The crown
 procedure was accordingly revised (see [SPEC.md](SPEC.md)) to rest on the stored
 direction-split statistics, Kupiec coverage, and capital cost, with the rendered page
 as illustration rather than evidence.
 
-**Crown impact — evidence, not a verdict.** The statistic points toward garch_11:
+**Crown impact: evidence, not a verdict.** The statistic points toward garch_11:
 **garch_11 never rejects independence** (0/14 ticker×level tests) while har_rv_cal
 rejects 4/14, three of which are genuine clustering (JPM at both levels, XOM at 99%).
 It is not decisive on its own: the joint LR_cc test splits by level (garch_11 0/7 vs
@@ -303,7 +303,7 @@ numbers and settled it; the outcome is the section above.
 The normal-quantile VaR under-covers at 99% for every model, and the diagnosed cause is
 distributional rather than a variance error. These variants keep each model's variance
 forecast **unchanged** and replace only the quantile with a Student-t scaled so its
-variance still equals that forecast — so the comparison isolates tail shape. Degrees of
+variance still equals that forecast, so the comparison isolates tail shape. Degrees of
 freedom are estimated by **MLE on standardized residuals** (location fixed at 0),
 re-estimated at each monthly refit on training data only, exactly like the variance
 calibration factors.
@@ -312,7 +312,7 @@ calibration factors.
 fourth-moment statistic, so on precisely the fat-tailed data being modeled it is
 dominated by a handful of observations and has enormous sampling variance. Worse, for
 df ≤ 4 the population kurtosis does not exist while the sample version still returns a
-finite number — moment matching fails silently exactly where fat tails matter most. MLE
+finite number: moment matching fails silently exactly where fat tails matter most. MLE
 uses the whole likelihood and its failure mode is a detectable boundary hit.
 
 **Pre-registered predictions** (committed before the variants were computed; the
@@ -331,7 +331,7 @@ results block below was empty in the registering commit):
 
 - On **(ii)**: a variance-matched t moves mass from the shoulders to the tails, so its
   95% multiplier is *smaller* than the normal z (e.g. 1.561 at df = 5 vs 1.645). That
-  produces **more** breaches at 95%, i.e. movement toward *under*-coverage — the
+  produces **more** breaches at 95%, i.e. movement toward *under*-coverage, the
   opposite direction to the prediction. If (ii) is falsified, this is expected to be
   why, and it is a property of the construction rather than of the data.
 - On **(iv)**: a wider 99% threshold mechanically produces fewer breaches, and fewer
@@ -343,18 +343,18 @@ results block below was empty in the registering commit):
 matters.** Prediction (ii) above was **incorrect**:
 the expectation was that a variance-matched t would push 95% coverage toward
 *over*-coverage. The opposite happened. Holding the variance fixed while fattening the
-tails necessarily **thins the shoulder quantile** — the multiplier is 1.561 at df = 5
-against the normal's 1.645 — so 95% breaches *increase*. That mechanism was derived and
+tails necessarily **thins the shoulder quantile** (the multiplier is 1.561 at df = 5
+against the normal's 1.645), so 95% breaches *increase*. That mechanism was derived and
 **registered in the same commit as the prediction, before any variant was computed**;
 that sequencing is the only reason the falsification is credible rather than a
 convenient after-the-fact story. One consequence was benign and worth naming: `har_rv_cal`
 had been *over*-covering at 95% (4.48% against 5% nominal), so the thinner shoulder
-quantile moved it to **4.94%** — nearer nominal. The wrong prediction identified a real
+quantile moved it to **4.94%**, nearer nominal. The wrong prediction identified a real
 effect; it just had the sign of the benefit backwards.
 
 A second methodological point, in the same spirit: prediction (iv) was *technically*
 confirmed (11/56 → 10/56 independence rejections at 99%) and is **not claimed as
-support**, because the power caveat registered beside it explains it away — mean 99%
+support**, because the power caveat registered beside it explains it away. Mean 99%
 breaches fall 54.1 → 42.6, so a one-rejection move against a 21% fall in events cannot
 distinguish "more independent" from "fewer events in which to detect dependence".
 
@@ -395,24 +395,24 @@ Same variance forecasts, different quantile: a Student-t scaled so its variance 
 | lgbm_vix_cal | 2.57% | 1.98% | 7/7 | 6/7 | 6.08 |
 <!-- STUDENTT:END -->
 
-**Degrees-of-freedom estimation is not uniformly successful — the clamp rate, stated.**
+**Degrees-of-freedom estimation is not uniformly successful: the clamp rate, stated.**
 Reporting a median df alone would hide the refits where the MLE did not converge to an
 interior estimate. Across the full walk-forward (56 series × 85 monthly refits, 4,424
 after warm-up), **21 refits (0.47%) clamped at the Gaussian upper bound** and **3 (0.07%)
 were rejected at the lower bound**; the remaining 99.5% are interior estimates with a
-**median df of 6.34** — a median over individual *unclamped refits*, which is why it is
+**median df of 6.34**, a median over individual *unclamped refits*, which is why it is
 not the 6.42 reported in prediction (iii) above: that one medians each (ticker, model)
 series' entire df path, clamped months included. Two honest readings follow:
 
 - A high clamp means the MLE ran to `df → ∞` (raw estimates reached 10¹²) because that
   training window's standardized residuals were indistinguishable from Gaussian. For
-  those months **the t variant simply is the normal one** — it adds nothing, and saying
+  those months **the t variant simply is the normal one**: it adds nothing, and saying
   "fat tails were estimated" would be false for them.
 - **Every one of the 24 clamps falls in Jan–Jun 2020**, the first months of the
   walk-forward, when only ~120–230 standardized residuals existed. This is a
   **small-sample identification failure, not a market-regime effect**: after mid-2020
   (n > ~250) there is not a single clamp in six further years. The high clamps
-  concentrate in MSFT (17 of 21) — the calmest name in the basket — and in the HAR
+  concentrate in MSFT (17 of 21, the calmest name in the basket) and in the HAR
   variants; all three low rejections are TSLA GARCH during the COVID crash, where a
   short sample containing extreme moves pushed the MLE below df = 2.
 
@@ -420,7 +420,7 @@ series' entire df path, clamped months included. Two honest readings follow:
 variance-matched quantile is within 0.6% of the normal z, so clamping there is
 numerically indistinguishable from the honest answer ("this window is Gaussian"). The
 lower bound (2.05) is **not** defensible as a value to *use*: below df = 2 a t has no
-finite variance, and as df → 2⁺ the variance-matched multiplier **collapses** — at
+finite variance, and as df → 2⁺ the variance-matched multiplier **collapses**. At
 df = 2.05 the 99% multiplier is **1.05 against the normal's 2.33**, so a "fat-tailed"
 VaR would come out less than half the Gaussian one. A low estimate is therefore treated
 as a **failed fit and rejected**, falling back to the last good df (the same remedy the
@@ -434,7 +434,7 @@ than a silently avoided one; the change would push the first ~12 months of the
 walk-forward onto the normal quantile, trading one honest limitation for another while
 invalidating published numbers; and 100 observations is a defensible minimum for a
 two-parameter fit in general. The finding *is* that degrees of freedom are hard to
-identify from short samples — which is worth stating rather than engineering around.
+identify from short samples, which is worth stating rather than engineering around.
 
 The structural residuals these tables measure (fat tails at 99%, Kupiec's power, the
 range-vs-close proxy gap) are consolidated in [Limitations](#limitations).
@@ -444,7 +444,7 @@ range-vs-close proxy gap) are consolidated in [Limitations](#limitations).
 A market risk analytics system. Daily OHLCV for 8 US tickers (^GSPC, ^VIX, AAPL, MSFT,
 NVDA, JPM, XOM, TSLA; fixed inception 2016-07-11) flows through a validated PostgreSQL
 pipeline into walk-forward volatility forecasts and coverage-tested VaR. ^VIX is
-reference data only — never modeled as a tradable asset. Design values: idempotent loads
+reference data only, never modeled as a tradable asset. Design values: idempotent loads
 (upserts on natural keys, re-running any stage adds zero duplicate rows), unit-explicit
 schemas, data-quality **canaries promoted to exit codes**, and results that a stranger
 can regenerate from a fresh clone.
@@ -484,17 +484,17 @@ zone is deterministic staging reconstructable from the fixed inception anchor (t
 machine's copy is the durable replay set). A **monotonic guard** refuses any fetch that
 would *shrink* a ticker's parquet (`--force` only after investigation); guarded tickers
 fall back to a ~5-trading-day trailing-window fetch landed as dated increment files
-under `data/raw/increments/` — the anchored zone is never overwritten. Stooq fallback
+under `data/raw/increments/`; the anchored zone is never overwritten. Stooq fallback
 rows are adjusted-only (`close == adj_close` by policy) and flagged via
 `raw.daily_bars.source`.
 
 **Repo invariant: the modeling layer never sees an in-progress bar.** A bar reaches
-`clean` — and everything downstream — only after its exchange session has closed. Each
+`clean` (and everything downstream) only after its exchange session has closed. Each
 model also emits one flagged **live next-session forecast row** (`is_live`), surfaced
 for the dashboard and excluded from every evaluation table (no realized outcome exists).
 
 **Canaries.** Telescoping-identity failures, negative Garman–Klass values (provably
-impossible on valid OHLC — a fired canary means bad data leaked past validation),
+impossible on valid OHLC; a fired canary means bad data leaked past validation),
 floored predictions, and GARCH fallback/unconverged refits are all zero in a healthy
 run and fail the nightly job loudly when they aren't.
 
@@ -507,8 +507,8 @@ from a local Postgres to a hosted one means editing two Power Query parameters.
 
 Model crown, **settled 2026-07-22**:
 **`har_rv_cal_t` featured, `garch_11` as stated benchmark**. It was decided on the
-stored direction-split Christoffersen evidence, Kupiec coverage and capital cost — not
-on the rendered page — and `garch_11`'s independence advantage (**0/7 rejections at
+stored direction-split Christoffersen evidence, Kupiec coverage and capital cost (not
+on the rendered page), and `garch_11`'s independence advantage (**0/7 rejections at
 both levels** against har_rv_cal's 2/7) is stated wherever the crown is stated, here
 included: `har_rv_cal_t` for accuracy of the risk *level*, `garch_11` for breach
 *timing*.
@@ -549,7 +549,7 @@ The nightly job logs a run automatically when the extra is installed.
 
 **Deliberately optional and unable to break the pipeline.** MLflow is never a hard
 runtime dependency: with it absent, disabled (`VOLRISK_DISABLE_MLFLOW=1`), or failing
-mid-call, every entry point degrades to a no-op with a warning — observability must not
+mid-call, every entry point degrades to a no-op with a warning. Observability must not
 fail a risk run. The full test suite passes identically with and without it, and both
 paths are covered by tests (including a simulated `ImportError` and a simulated
 tracking-store failure).
@@ -557,7 +557,7 @@ tracking-store failure).
 Two implementation notes worth stating rather than hiding:
 
 - The extra installs **`mlflow-skinny`**, not `mlflow`. The full package pins `pandas<3`
-  and would drag this project off pandas 3 — the standing dependency tripwire. The
+  and would drag this project off pandas 3 (the standing dependency tripwire). The
   skinny client carries no such pin and is all the logging path needs; the **UI** is run
   from an isolated tool environment (`uvx`), so the server's pins never touch the
   project.
@@ -565,7 +565,7 @@ Two implementation notes worth stating rather than hiding:
   which as of MLflow 3.14 is in maintenance mode and raises unless explicitly opted into.
   SQLite is still a single local file with no server. Both `mlflow.db` and `mlruns/` are
   gitignored and regenerable from Postgres. **That deprecation is why the graceful path
-  above is load-bearing rather than theoretical:** it was not read out of a changelog —
+  above is load-bearing rather than theoretical:** it was not read out of a changelog;
   the first real run hit it, the wrapper caught the raised error, logged a warning and
   let the evaluation finish, and the store was switched to SQLite afterwards. An
   optional dependency broke in a live run on day one and cost the pipeline nothing,
@@ -573,7 +573,7 @@ Two implementation notes worth stating rather than hiding:
 - Cost: ~8 s per run against a 5–15 minute nightly job (under 2%), and it cannot extend
   the job on failure because failures return immediately.
 
-## Setup — from a fresh clone
+## Setup: from a fresh clone
 
 Prerequisites: [uv](https://docs.astral.sh/uv/getting-started/installation/), git, and
 a PostgreSQL 16 you can create databases on (two routes below). Python itself is
@@ -587,7 +587,7 @@ uv run pre-commit install     # optional: ruff hooks on commit
 cp .env.example .env          # then edit: set DATABASE_URL (see below)
 ```
 
-**Postgres route A — native.** Install PostgreSQL 16 (Windows: the EDB installer; if
+**Postgres route A: native.** Install PostgreSQL 16 (Windows: the EDB installer; if
 another Postgres owns 5432, install on 5433 and use that port in `DATABASE_URL`), then:
 
 ```sql
@@ -625,7 +625,7 @@ canaries zero (~5–15 min, machine-dependent).
 ## India NSE audit (audited, integration deferred)
 
 A conditional data-quality gate on the India basket (^NSEI, RELIANCE.NS, HDFCBANK.NS,
-INFY.NS, TCS.NS) — **an audit only; nothing is integrated.** Run with
+INFY.NS, TCS.NS): **an audit only; nothing is integrated.** Run with
 `uv run python -m volrisk.audit.nse`. **Audited 2026-07-13**; bar counts reflect that
 fetch date.
 
@@ -638,12 +638,12 @@ fetch date.
 | TCS.NS | 2,472 | 0.20% | 11 | 0.2% | 1.0000 | 0 | GO |
 
 ¹ calendar sessions with no bar / expected. ² bars on days the calendar marks closed.
-³ single-day raw moves >35% — a nonzero count would flag an *unadjusted* corporate action.
+³ single-day raw moves >35%; a nonzero count would flag an *unadjusted* corporate action.
 
 Adjustment is clean (every known bonus/split back-adjusted, zero split-sized jumps
 across 40 stock-years). The one real caveat is **calendar metadata, not prices**: the
 `XNSE` calendar omits real NSE sessions (Diwali Muhurat, Budget Saturdays) and missed
-ad-hoc closures (2024-01-22 Ram Mandir, 2024-11-20 Maharashtra elections) — the price
+ad-hoc closures (2024-01-22 Ram Mandir, 2024-11-20 Maharashtra elections); the price
 data tracks real NSE days *more* accurately than the calendar. Since the cleaning stage
 excludes non-session rows, integration needs a calendar decision first (preferred:
 augment `XNSE`); **GO on data quality, integration deferred.**
@@ -652,14 +652,14 @@ augment `XNSE`); **GO on data quality, integration deferred.**
 
 Honest residuals, each measured or dated rather than asserted:
 
-1. **Normal quantiles cannot reach real tails — measured, and now partly fixed.** Under
+1. **Normal quantiles cannot reach real tails: measured, and now partly fixed.** Under
    the normal quantile every model under-covers at 99%: the best base model (garch_11)
    breaches **1.85%** of sessions vs 1% nominal and the best calibrated one
    (har_rv_cal) **1.49%**, with Kupiec rejecting 6/7 and 4/7 tickers. Calibration fixes
    the *variance level*, not the *tail shape*. Replacing only the quantile with a
    variance-matched **Student-t** (df ≈ 6–7, MLE, walk-forward) closes much of the gap:
    garch_11 **1.85% → 1.44%** (6/7 → 3/7 rejections) and har_rv_cal **1.49% → 1.26%**
-   (4/7 → **1/7**). The residual is not eliminated — a symmetric t still misses left-tail
+   (4/7 → **1/7**). The residual is not eliminated: a symmetric t still misses left-tail
    asymmetry, and skewed-t or EVT tails are the next step, unbuilt.
    **The trade is real and measured:** the same construction moves mass off the
    shoulders, so 95% coverage *worsens* (7.14% → 7.93% average breach rate). Neither
@@ -675,21 +675,21 @@ Honest residuals, each measured or dated rather than asserted:
    intraday session range and omits the overnight gap; model rankings flip with the
    evaluation proxy (see Proxy robustness above). This gap is why the `_cal` calibration
    layer exists at all.
-4. **The calibration factor is largest for the index — observed.** Measured 2026-07-20
+4. **The calibration factor is largest for the index: observed.** Measured 2026-07-20
    as avg(`har_rv_cal`)/avg(`har_rv`) variance over all settled rows: **^GSPC 2.045×**
    vs 1.51–1.77× for the single names (AAPL 1.77, NVDA 1.73, TSLA 1.71, JPM 1.64,
-   MSFT 1.61, XOM 1.51). The likely mechanism — stated as a hypothesis, not proven —
+   MSFT 1.61, XOM 1.51). The likely mechanism (stated as a hypothesis, not proven)
    is that an index's high/low understates true dispersion because constituents don't
    hit their extremes simultaneously, so range-based estimators under-measure *index*
    variance most.
-5. **XNYS is a proxy calendar for ^VIX** (CBOE-listed) — a deliberate simplification
+5. **XNYS is a proxy calendar for ^VIX** (CBOE-listed), a deliberate simplification
    whose artifacts (e.g. a phantom ^VIX bar on Memorial Day 2026) are surfaced and
    excluded by the gap report, not silently absorbed.
 6. **yfinance's "Close" is already split-adjusted** (only dividends separate it from
    "Adj Close"); Stooq fallback rows are fully adjusted-only (`close == adj_close`),
    flagged via `raw.daily_bars.source`.
 7. **US-only scope.** The NSE basket passed its data-quality audit (2026-07-13) and is
-   deferred pending calendar handling — see the audit section.
+   deferred pending calendar handling (see the audit section).
 8. **Monthly refit cadence.** Model parameters update at calendar-month boundaries, not
    daily; within a month, a regime break is absorbed only through the variance recursion
    or features, not re-estimated parameters.
