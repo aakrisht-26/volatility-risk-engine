@@ -31,6 +31,3 @@ notebooks/.ipynb_checkpoints/
 Thumbs.db
 .idea/
 .vscode/
-
-# Local, machine-specific tool settings
-.claude/settings.local.json
