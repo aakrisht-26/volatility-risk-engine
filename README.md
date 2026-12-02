@@ -597,8 +597,10 @@ CREATE DATABASE volrisk OWNER volrisk;
 CREATE DATABASE volrisk_test OWNER volrisk;   -- disposable, for integration tests
 ```
 
-**Postgres route B — Docker.** `docker compose up -d` starts postgres:16 with
-credentials from `.env`; `docker compose ps` until healthy.
+**Postgres route B: Docker.** `docker compose up -d` starts postgres:16 with
+credentials from `.env`; `docker compose ps` until healthy. With this route, change the
+port in both `DATABASE_URL` and `VOLRISK_TEST_DATABASE_URL` in `.env` to 5432, then
+create the test database: `docker compose exec postgres createdb -U volrisk volrisk_test`.
 
 **Run the pipeline** (times from a mid-range machine; LightGBM stage scales with CPU):
 

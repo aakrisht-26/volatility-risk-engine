@@ -1,5 +1,5 @@
 # Containerized PostgreSQL 16 — the documented alternative to a native install.
-# (This machine runs a native PG16 on port 5433 instead; see README for both routes.)
+# The README's setup section describes both routes (A: native, B: this file).
 #
 #   docker compose up -d
 #   docker compose ps          # wait for healthy
