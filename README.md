@@ -189,8 +189,8 @@ series and asks whether a breach today is more likely **given a breach yesterday
 (H0: independence, χ²(1)); LR_cc = LR_uc + LR_ind tests rate and clustering jointly
 (χ²(2)). Same models, same n = 1,762 intersection window.
 
-**Pre-registered predictions** (Aakrisht's, committed before the statistics were
-computed — the results block below was empty in the registering commit):
+**Pre-registered predictions** (committed before the statistics were computed; the
+results block below was empty in the registering commit):
 
 1. **(i)** GARCH-family models pass independence **more often** than the GK-target
    models, since a conditional-variance recursion adapts within crisis windows.
@@ -315,8 +315,8 @@ df ≤ 4 the population kurtosis does not exist while the sample version still r
 finite number — moment matching fails silently exactly where fat tails matter most. MLE
 uses the whole likelihood and its failure mode is a detectable boundary hit.
 
-**Pre-registered predictions** (Aakrisht's, committed before the variants were computed
-— the results block below was empty in the registering commit):
+**Pre-registered predictions** (committed before the variants were computed; the
+results block below was empty in the registering commit):
 
 1. **(i)** The 99% under-coverage **narrows materially**, since fat tails were the
    diagnosed cause.
@@ -339,8 +339,8 @@ uses the whole likelihood and its failure mode is a detectable boundary hit.
   reported **beside mean breach counts**, so "genuinely more independent" can be
   distinguished from "too few events left to detect dependence in".
 
-**Methodology note — a reviewer prediction that was wrong, and why the sequencing
-matters.** Prediction (ii) above was the project reviewer's, and it was **incorrect**:
+**Methodology note: a prediction that was wrong, and why the sequencing
+matters.** Prediction (ii) above was **incorrect**:
 the expectation was that a variance-matched t would push 95% coverage toward
 *over*-coverage. The opposite happened. Holding the variance fixed while fattening the
 tails necessarily **thins the shoulder quantile** — the multiplier is 1.561 at df = 5
