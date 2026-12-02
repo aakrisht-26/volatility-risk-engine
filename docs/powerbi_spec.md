@@ -2,7 +2,7 @@
 
 Everything Power BI touches lives in the **`dashboard` schema** (migration 009):
 six views, nothing else. Re-pointing dev → Neon is config-only (two Power Query
-parameters). Aakrisht builds the PBIX in Power BI Desktop from this spec.
+parameters). The PBIX is built by hand in Power BI Desktop from this spec.
 
 ---
 

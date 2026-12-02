@@ -1,4 +1,4 @@
-# SPEC.md — Volatility Forecasting & Risk Analytics Engine
+# Volatility Risk Engine: specification and decision log
 
 ## What this project is
 An automated market risk analytics system. It ingests daily OHLCV data for a basket of equities and indices via API, stores and transforms it in PostgreSQL, forecasts next-day volatility with an ablation ladder of models (EWMA → GARCH(1,1) → HAR-RV → LightGBM), converts forecasts into 1-day Value-at-Risk with coverage backtesting, and feeds a live Power BI dashboard. Flagship portfolio project — every choice should reflect industry-standard practice, not notebook shortcuts.
@@ -6,11 +6,11 @@ An automated market risk analytics system. It ingests daily OHLCV data for a bas
 ## Positioning rule (non-negotiable)
 This is a RISK ANALYTICS project. Nothing in this repo — code, comments, docstrings, commit messages, README — may be framed as trading signals, price prediction, or investment advice. The intellectual core is the distinction: volatility is predictable, returns are not. We forecast risk, never direction.
 
-## Working agreements (how to behave in this repo)
-- Work ONE roadmap step at a time. Never start the next step without explicit approval from Aakrisht.
-- After completing a step: summarize what was built, list files touched, give the exact commands to verify it works, then STOP and wait for review.
-- When a decision has meaningful tradeoffs, present 2–3 options with a recommendation and ask. Do not silently choose.
-- Briefly explain the "why" behind non-obvious engineering choices as you go — this build is also a learning exercise in industry practice.
+## Working agreements
+- Each roadmap step is built, reviewed and approved before the next one starts.
+- Each step ends with a summary, the files touched and the exact commands that verify it.
+- Decisions with real trade-offs are written up with 2 or 3 options and a recommendation before they are made.
+- Non-obvious engineering choices are explained where they are made.
 - Small conventional commits (feat:, fix:, test:, docs:, chore:) per logical change; commit at minimum at the end of every step. The commit history is part of the portfolio — recruiters may read it, so messages stay professional and specific.
 - Never commit secrets. `.env` is gitignored; keep `.env.example` current at all times.
 - Tests must never hit the network. Use small fixture CSVs under `tests/fixtures/`.
@@ -19,7 +19,7 @@ This is a RISK ANALYTICS project. Nothing in this repo — code, comments, docst
 
 ## Locked tech decisions
 - Python 3.11+, managed with uv (`uv venv`, `uv add`, `uv run`). Commit `uv.lock` and `.python-version` — builds must be reproducible.
-- PostgreSQL 16 — Docker Compose preferred; native Windows installer is an acceptable fallback if Docker is a problem on this machine (ask before choosing).
+- PostgreSQL 16: Docker Compose preferred; the native Windows installer is an acceptable fallback if Docker is a problem on the dev machine.
 - SQLAlchemy 2.x with psycopg v3 (`psycopg[binary]`, dialect `postgresql+psycopg://`) — current-generation driver.
 - Plain versioned SQL files in `db/migrations/` (001_raw.sql, 002_clean.sql, …); alembic = stretch goal, not now.
 - pandas / numpy for transforms; pandera for batch validation.
@@ -79,14 +79,14 @@ volatility-risk-engine/
     └── fixtures/
 ```
 
-## Roadmap — execute ONE step per instruction, in order
+## Roadmap (one step at a time, in order)
 Step 1 — Repo skeleton. uv project + pyproject, src layout, ruff config, pre-commit, pytest wired with one placeholder test, .gitignore, .env.example, README stub, git init + first commit, CI workflow (ruff check + ruff format --check + pytest). Acceptance: `uv run pytest`, `uv run ruff check .`, and `uv run ruff format --check .` pass locally; repo pushed to GitHub with green CI.
 
 Step 2 — Providers + backfill. Provider ABC, YFinanceProvider, backfill script writing per-ticker raw parquet. Unit tests for parsing/normalization using fixtures (no network). Acceptance: 10y parquet for all 8 tickers with printed row counts; tests green.
 
 Step 3 — Validation. Pandera schemas: dtypes, no null OHLC, positive prices, high ≥ low, high ≥ open/close ≥ low, unique (ticker, trade_date). Applied to every batch; failures raise with clear logs. Acceptance: full backfill passes; a deliberately corrupted fixture row fails in a test.
 
-Step 4 — Postgres + raw load. docker-compose (or native install — ask), migration 001 for `raw`, idempotent upsert loader. Acceptance: raw row count == parquet row count; re-running the loader adds zero rows (prove with before/after counts).
+Step 4: Postgres + raw load. docker-compose (or a native install), migration 001 for `raw`, idempotent upsert loader. Acceptance: raw row count == parquet row count; re-running the loader adds zero rows (prove with before/after counts).
 
 Step 5 — Cleaning. Calendar alignment against each ticker's own exchange calendar (XNYS for the US basket), missing-day report, adjusted/unadjusted handling, log returns → `clean`. Acceptance: gap report printed; per-ticker check that summed log returns ≈ log(P_end/P_start).
 
@@ -100,22 +100,22 @@ Step 9 — Risk layer. 1-day 95/99% parametric VaR per model; Kupiec coverage ba
 
 Step 10 — India audit (conditional expansion). Run the data-quality audit on NSE tickers; integrate + rerun pipeline if it passes, else document and skip.
 
-Step 11 — Automation. Nightly incremental job: fetch latest bar → validate → load → incremental features → next-day forecasts + VaR → write back. ARCHITECTURE DECISION to make WITH Aakrisht here: (a) GitHub Actions cron + cloud Postgres (existing EC2 or RDS free tier; DATABASE_URL as an Actions secret) = fully live, strongest story; (b) Windows Task Scheduler + local Postgres = zero cost, less impressive. All connections already go through DATABASE_URL so either works.
+Step 11: Automation. Nightly incremental job: fetch latest bar → validate → load → incremental features → next-day forecasts + VaR → write back. Architecture decision for this step: (a) GitHub Actions cron + cloud Postgres (existing EC2 or RDS free tier; DATABASE_URL as an Actions secret) = fully live, strongest story; (b) Windows Task Scheduler + local Postgres = zero cost, less impressive. All connections already go through DATABASE_URL so either works.
 
-Step 12 — Power BI. Produce SQL views for the dashboard plus a page-by-page spec with exact DAX measures (forecast vs realized, VaR breach tracker, model ablation, vol regime timeline). Aakrisht builds it in Power BI Desktop by hand. Also decided here: the VaR crown (garch_11 vs har_rv_cal, judged on the breach page) and any dashboard-pattern indexes (deferred from the 2026-07-15 audit — decided alongside the actual view queries, not before). Power BI points at **Neon** (the system of record); local Postgres 5433 remains the dev DB.
+Step 12: Power BI. Produce SQL views for the dashboard plus a page-by-page spec with exact DAX measures (forecast vs realized, VaR breach tracker, model ablation, vol regime timeline). The report is built by hand in Power BI Desktop. Also decided here: the VaR crown (garch_11 vs har_rv_cal, judged on the breach page) and any dashboard-pattern indexes (deferred from the 2026-07-15 audit and decided alongside the actual view queries, not before). Power BI points at **Neon** (the system of record); local Postgres 5433 remains the dev DB.
 
 Step 13 — Polish. README restructured to lead with the ablation + VaR coverage results, architecture diagram, setup guide, limitations section, resume bullets. MLflow tracking as stretch.
 
-## Open decisions (do not resolve unilaterally)
+## Open decisions
 - (none currently)
 
 ## Pending items
-- Step 11 ACTIVATION (deferred by Aakrisht 2026-07-18; code accepted, schedule disabled). Checklist, in order: (1) create Neon project — database `volrisk`, AWS US-East region, Postgres 16; (2) copy the DIRECT connection string and change the prefix to `postgresql+psycopg://`, keep `?sslmode=require`; (3) seed by replay from the dev machine: `$env:DATABASE_URL="<neon>"; uv run python -m volrisk.ingest.daily_update` → must end `nightly job OK`; (4) `gh secret set DATABASE_URL` with the same string; (5) re-enable the workflow (GitHub → Actions → Nightly pipeline → Enable workflow) and run one manual `workflow_dispatch` to green; (6) confirm the first cron run (22:30 UTC) goes green; (7) reconcile the rehearsal timing discrepancy — Aakrisht's machine: 14.2 min total (feature-models 782s) vs the agent-context rehearsal: ~4.8 min (feature-models 254s); LightGBM is CPU-bound, so the 3x gap is plausibly thread contention/power-plan on an interactive session — and measure ACTUAL Actions-runner wall time against the recorded ~20-minute incremental-revisit threshold. Until then the README documents the paused state.
+- Step 11 ACTIVATION (deferred by Aakrisht 2026-07-18; code accepted, schedule disabled). Checklist, in order: (1) create Neon project: database `volrisk`, AWS US-East region, Postgres 16; (2) copy the DIRECT connection string and change the prefix to `postgresql+psycopg://`, keep `?sslmode=require`; (3) seed by replay from the dev machine: `$env:DATABASE_URL="<neon>"; uv run python -m volrisk.ingest.daily_update` → must end `nightly job OK`; (4) `gh secret set DATABASE_URL` with the same string; (5) re-enable the workflow (GitHub → Actions → Nightly pipeline → Enable workflow) and run one manual `workflow_dispatch` to green; (6) confirm the first cron run (22:30 UTC) goes green; (7) reconcile the rehearsal timing discrepancy (a run on Aakrisht's machine: 14.2 min total, feature-models 782s; a second rehearsal run: ~4.8 min, feature-models 254s; LightGBM is CPU-bound, so the 3x gap is plausibly thread contention or the power plan in an interactive session) and measure ACTUAL Actions-runner wall time against the recorded ~20-minute incremental-revisit threshold. Until then the README documents the paused state.
 
 ## Resolved decisions (recorded; do not re-litigate)
 - Step 11 (resolved 2026-07-17): architecture option (a) — GitHub Actions cron + **Neon serverless Postgres free tier** (not EC2, not RDS; Supabase is the fallback host if Neon surprises). Nightly job = full anchored re-fetch through a yfinance→Stooq fallback chain, full re-run of clean/features/forecasts/VaR (revisit incremental only if job time exceeds ~20 min), canaries promoted to exit codes. Stooq rows are adjusted-only: close == adj_close, flagged via raw.daily_bars.source.
 - Landing-zone semantics under ephemeral runners (ruled 2026-07-17): the cloud DB is the **system of record**; a runner's parquet is deterministic staging reconstructable from the anchor; Aakrisht's local data/raw is the durable replay copy. The monotonic guard refuses shrinking parquet overwrites (--force only after investigation); trailing-window fallbacks land as dated increment files under data/raw/increments/, never overwriting the anchored zone.
-- Step 4 (resolved 2026-07-10): native PostgreSQL 16.14 at E:\postgresql16, port **5433**, service postgresql-x64-16. A pre-existing PostgreSQL 18 at E:\postgresql owns 5432 — present and untouched, keep it that way. docker-compose.yml remains the documented alternative route.
+- Step 4 (resolved 2026-07-10): native PostgreSQL 16.14 on port **5433**, because another local PostgreSQL already used 5432. docker-compose.yml remains the documented alternative route.
 - VaR crown SETTLED (2026-07-22, supersedes the 2026-07-20 provisional ruling): **FEATURED = har_rv_cal_t; BENCHMARK = garch_11.** Rationale, verbatim: on coverage, har_rv_cal_t is the best-calibrated model in the project (95% 4.94%, 2/7 rejects; 99% 1.26%, 1/7 — down from 4/7 under the normal quantile), and coverage is the primary VaR criterion because it is what the risk number claims to deliver. garch_11 wins the independence dimension outright (0/7 at both levels vs 2/7), and that is a real advantage, not a rounding error — breaches arriving in bursts are worse than breaches arriving evenly, since losses compound faster than capital replenishes. It is retained as the benchmark on every page and its independence advantage must be stated wherever the crown is stated. The genuine clustering is concentrated in JPM and XOM, so the honest framing is: har_rv_cal_t for accuracy of the risk level, garch_11 for timing behavior, and a production desk would plausibly run both. Condition checked before applying: the df-clamp addendum does NOT weaken har_rv_cal_t (6 high clamps of 553 estimated refits = 1.1%, zero low rejections, numbers unchanged by the low-clamp fix).
 - Superseded (2026-07-20 provisional): **har_rv_cal featured**, garch_11 benchmark. Rationale: capital-efficiency dead heat (avg daily VaR 3.51% vs 3.53% at 95%), har_rv_cal's 95% miss is on the conservative side (4.48%), and it is least-bad at 99% (1.49%, 4/7 rejects vs garch's 1.85%, 6/7). ONE render check can still flip it: breach CLUSTERING on the VaR Breach Tracker — Kupiec tests frequency, not independence; if har_rv_cal's breaches visibly cluster in crisis windows while garch_11's spread out, the crown is revisited. Christoffersen independence test BUILT (stretch 1, 2026-07-21): garch_11 rejects independence 0/14 ticker×level tests, har_rv_cal 4/14 (3 genuine clustering: JPM both levels, XOM 99%). Evidence leans toward garch_11 but is NOT decisive — LR_cc splits by level (garch better at 95%, har_rv_cal better at 99%). Labelling deliberately unchanged.
 - Student-t VaR BUILT (stretch 2, 2026-07-22): variance-matched t quantiles, df by MLE on standardized residuals, walk-forward monthly, stored as `<model>_t` coverage rows with median df. Results: 99% under-coverage narrows for every model (garch_11 1.85%→1.44%, 6/7→3/7 Kupiec rejects; har_rv_cal 1.49%→1.26%, 4/7→**1/7**); 95% coverage WORSENS (7.14%→7.93% avg) because a variance-matched t moves mass from shoulders to tails — its 95% multiplier is below the normal z. Neither distribution dominates at both levels; **har_rv_cal_t is the best-calibrated combination in the project** (95%: 4.94%, 2/7; 99%: 1.26%, 1/7). Independence is unchanged by the quantile swap (garch 0/7 both, har_rv_cal 2/7 both), so stretch 2 does NOT move the crown's independence evidence.
