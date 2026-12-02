@@ -272,7 +272,7 @@ because losses compound faster than capital replenishes. The genuine clustering 
 concentrated in **JPM and XOM**.
 
 The honest framing, and the one the dashboard states wherever the crown appears:
-**`har_rv_cal_t` for accuracy of the risk level, `garch_11` for timing behaviour** — a
+**`har_rv_cal_t` for accuracy of the risk level, `garch_11` for timing behavior** — a
 production desk would plausibly run both. `garch_11`'s independence advantage must be
 stated on every page where the crown is stated.
 
@@ -294,7 +294,7 @@ as illustration rather than evidence.
 rejects 4/14, three of which are genuine clustering (JPM at both levels, XOM at 99%).
 It is not decisive on its own: the joint LR_cc test splits by level (garch_11 0/7 vs
 har_rv_cal 3/7 at 95%, but 6/7 vs 4/7 at 99%, where har_rv_cal's much better breach
-*rate* dominates). **At this point (2026-07-21) labelling was left unchanged and the
+*rate* dominates). **At this point (2026-07-21) labeling was left unchanged and the
 crown stayed provisional** pending the Student-t work below, which moved the coverage
 numbers and settled it; the outcome is the section above.
 
@@ -309,7 +309,7 @@ re-estimated at each monthly refit on training data only, exactly like the varia
 calibration factors.
 
 *Why MLE and not moment-matching on kurtosis:* `df = 4 + 6/excess-kurtosis` is a
-fourth-moment statistic, so on precisely the fat-tailed data being modelled it is
+fourth-moment statistic, so on precisely the fat-tailed data being modeled it is
 dominated by a handful of observations and has enormous sampling variance. Worse, for
 df ≤ 4 the population kurtosis does not exist while the sample version still returns a
 finite number — moment matching fails silently exactly where fat tails matter most. MLE
@@ -428,8 +428,8 @@ GARCH convergence policy uses), and counted as a zero-tolerance canary; the boun
 only ever marks the rejection, never supplies a threshold.
 
 *Considered and declined:* raising the minimum fit sample from 100 to ~250 observations
-would drive the clamp count to zero, since every clamp is a small-sample artefact. It is
-**deliberately not done**. A measured, diagnosed, handled failure is a stronger artefact
+would drive the clamp count to zero, since every clamp is a small-sample artifact. It is
+**deliberately not done**. A measured, diagnosed, handled failure is a stronger artifact
 than a silently avoided one; the change would push the first ~12 months of the
 walk-forward onto the normal quantile, trading one honest limitation for another while
 invalidating published numbers; and 100 observations is a defensible minimum for a
