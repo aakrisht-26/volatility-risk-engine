@@ -1,4 +1,4 @@
-# Step 12 — Power BI dashboard spec (build-by-hand guide)
+# Step 12: Power BI dashboard spec (build-by-hand guide)
 
 Everything Power BI touches lives in the **`dashboard` schema** (migration 009):
 six views, nothing else. Re-pointing dev → Neon is config-only (two Power Query
@@ -101,11 +101,11 @@ Formatting: `Kupiec p` 3 decimals; rates/vols 1–2 decimals; dates dd-mmm-yyyy.
 
 ## 3. Pages
 
-### Page 1 — Overview
+### Page 1: Overview
 - Cards: **Latest Data Date**, **Data Age (days)** (conditional format: background
-  red when > 4 — data is stale), and the **live next-session VaR card** for the
+  red when > 4, meaning the data is stale), and the **live next-session VaR card** for the
   FEATURED model: multi-row card from `v_latest_forecast` filtered (visual-level)
-  to `model = har_rv_cal_t` and `is_live = True`, fields ticker + `ann_vol_pct` —
+  to `model = har_rv_cal_t` and `is_live = True`, fields ticker + `ann_vol_pct`;
   title it "Next-session vol forecast (live)". A second, smaller card shows the
   benchmark (`model = garch_11`, `is_live = True`).
 - Live rows are the forecast FOR the next session after the last completed one
@@ -114,68 +114,68 @@ Formatting: `Kupiec p` 3 decimals; rates/vols 1–2 decimals; dates dd-mmm-yyyy.
 - Slicer: none (this page is glanceable).
 - Text box: one-line positioning statement (risk analytics, not signals).
 
-### Page 2 — Forecast vs Realized
+### Page 2: Forecast vs Realized
 - Line chart: Axis `DimDate[Date]`, Values **Forecast Vol %** and **Realized Vol %**.
 - Slicers: `DimTicker[ticker]` (single-select dropdown), `DimModel[model]`
   (single-select; default `har_rv`).
-- Note the visual reads annualized-vol units — human-readable per the repo's
+- Note the visual reads annualized-vol units, human-readable per the repo's
   units discipline.
 
-### Page 3 — VaR Breach Tracker
-Slicers at top: `DimTicker[ticker]` (single-select, **default JPM** — the ticker
+### Page 3: VaR Breach Tracker
+Slicers at top: `DimTicker[ticker]` (single-select, **default JPM**, the ticker
 whose breaches actually show dependence), `v_var_daily[level]` (buttons: 95 /
 99). Two identical visual columns, LEFT filtered (visual-level) to
 `model = garch_11` (benchmark), RIGHT to `model = har_rv_cal_t` (featured):
 
-1. **Return-vs-VaR band** — line chart: Axis `DimDate[Date]`; Values
+1. **Return-vs-VaR band**, a line chart: Axis `DimDate[Date]`; Values
    `log_return_pct` (grey, thin) and `neg_var_threshold` (candidate color).
-   Breach markers: add scatter overlay via combo — simplest faithful approach:
+   Breach markers: add scatter overlay via combo. Simplest faithful approach:
    a second Values series `Breach Return = IF ( MAX(v_var_daily[breach_int]) = 1,
    MAX(v_var_daily[log_return_pct]) )` shown as markers-only (line transparency
    100%, markers on, red).
-2. **Cumulative breaches vs expected** — line chart: **Cumulative Breaches**
+2. **Cumulative breaches vs expected**, a line chart: **Cumulative Breaches**
    (candidate color) vs **Cumulative Expected** (dashed grey). A well-calibrated
    model tracks the grey line.
 3. **Coverage card row** (from `v_var_coverage`): Breaches, Expected Breaches,
-   Breach Rate %, **Kupiec p** — conditional format Kupiec p red when < 0.05.
-4. **Avg Daily VaR %** card — the capital-efficiency number.
+   Breach Rate %, **Kupiec p**; conditional format Kupiec p red when < 0.05.
+4. **Avg Daily VaR %** card: the capital-efficiency number.
 
 **Crown scorecard** (computed 2026-07-22 from these exact views, n = 1,762/ticker):
 
 | | garch_11 (benchmark) | har_rv_cal_t (featured) |
 |---|---|---|
-| 95% avg breach rate (nominal 5%) | 5.21% — 1/7 rejects | **4.94% — 2/7 rejects** |
-| 99% avg breach rate (nominal 1%) | 1.85% — 6/7 rejects | **1.26% — 1/7 rejects** |
+| 95% avg breach rate (nominal 5%) | 5.21%, 1/7 rejects | **4.94%, 2/7 rejects** |
+| 99% avg breach rate (nominal 1%) | 1.85%, 6/7 rejects | **1.26%, 1/7 rejects** |
 | Independence (LR_ind rejects) | **0/7 at both levels** | 2/7 at both levels |
 | Accuracy context | wins r² proxy QLIKE | wins GK-proxy QLIKE + RMSE everywhere |
 
 Note for the page: `har_rv_cal_t` shares `har_rv_cal`'s **variance** forecast
-exactly — only the quantile differs — so the Overview vol number is identical
+exactly (only the quantile differs), so the Overview vol number is identical
 between them; the tag matters for the VaR threshold, not the vol.
 
-**Crown status — SETTLED 2026-07-22: `har_rv_cal_t` is the FEATURED model
+**Crown status (SETTLED 2026-07-22): `har_rv_cal_t` is the FEATURED model
 across the dashboard; `garch_11` is the stated BENCHMARK on every page where
-both appear** — label them exactly that way in visual titles.
+both appear**; label them exactly that way in visual titles.
 
 Rationale to reproduce in a text box on this page: har_rv_cal_t is the
 best-calibrated model in the project (95% breach rate 4.94%, 2/7 Kupiec
 rejects; 99% 1.26%, 1/7), and coverage is the primary VaR criterion because it
 is what the risk number claims to deliver. **garch_11 wins independence
 outright (0/7 at both levels vs 2/7), and that advantage must be stated
-wherever the crown is stated** — bursty breaches are worse than evenly spaced
+wherever the crown is stated**: bursty breaches are worse than evenly spaced
 ones, because losses compound faster than capital replenishes. Honest framing:
 *har_rv_cal_t for accuracy of the risk level, garch_11 for timing behaviour; a
 production desk would plausibly run both.*
 
-**The crown procedure was revised on 2026-07-21 — this page no longer decides
+**The crown procedure was revised on 2026-07-21; this page no longer decides
 it.** The original plan (eyeball whether har_rv_cal's breaches cluster) was
 superseded by the Christoffersen test built to formalize it, which showed the
 eyeball underdetermined: about half of all independence rejections are
 *anti*-clustering (too-regular spacing, which looks healthy to the eye), and the
 genuine clustering is ticker-specific (JPM and XOM only), so whichever ticker
 was on screen would have decided the question. The crown now rests on the
-stored statistics — direction-split independence (genuine clustering only),
-Kupiec coverage, capital cost — and **this page illustrates them rather than
+stored statistics: direction-split independence (genuine clustering only),
+Kupiec coverage and capital cost. **This page illustrates them rather than
 supplying the verdict.**
 
 Accordingly, add a fourth visual to each column and default the page slicer to
@@ -205,24 +205,24 @@ RETURN
 Show this measure as a card beside the p-value; only "CLUSTERED" counts against
 a model.
 
-### Page 4 — Model Ablation
+### Page 4: Model Ablation
 - Matrix: Rows `ticker`, Columns `model`, Values **QLIKE**; second matrix for
   **RMSE (vol pts)**. Conditional formatting → Background color scale per row
   (Power BI cannot bold the row minimum natively; a white→green scale reversed
   so lowest = deepest green is the honest equivalent).
 - Footnote text box: the QLIKE formula + units, copied from the README footnote.
 
-### Page 5 — Vol Regime Timeline
+### Page 5: Vol Regime Timeline
 - Area/line chart per ticker (small multiples: `ticker`): Axis `DimDate[Date]`,
-  Values `ann_vol_pct_21d`, Legend `regime` (calm/normal/elevated/stressed —
+  Values `ann_vol_pct_21d`, Legend `regime` (calm/normal/elevated/stressed;
   colors green/grey/amber/red).
 - Regime is each ticker's own historical percentile of 21-day realized vol
-  (<25% calm, <75% normal, <95% elevated, else stressed) — computed in the view.
+  (<25% calm, <75% normal, <95% elevated, else stressed), computed in the view.
 
 ## 4. Notes & known semantics
 
 - **Freshest-forecast semantics**: every model now also emits a **live
-  next-session row** (`is_live = true`) — the forecast for the first session
+  next-session row** (`is_live = true`), the forecast for the first session
   after the last completed one, including calibrated `_cal` variants (base live
   row × the month's training-only factor). Live rows surface in
   `v_latest_forecast` for the Overview card and are excluded from
@@ -233,5 +233,5 @@ a model.
 - The `_cal` variants are persisted as first-class forecast rows nightly (the
   ablation's QLIKE/RMSE tables deliberately exclude them; coverage includes them).
 - Deferred-index decision (2026-07-15 audit) is settled in migration 009:
-  `daily_variance(model, trade_date)` and `clean.daily_bars(trade_date)` — the
+  `daily_variance(model, trade_date)` and `clean.daily_bars(trade_date)`, the
   two dashboard access paths the ticker-first PKs don't serve.
