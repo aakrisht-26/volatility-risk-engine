@@ -104,7 +104,7 @@ Step 11: Automation. Nightly incremental job: fetch latest bar → validate → 
 
 Step 12: Power BI. Produce SQL views for the dashboard plus a page-by-page spec with exact DAX measures (forecast vs realized, VaR breach tracker, model ablation, vol regime timeline). The report is built by hand in Power BI Desktop. Also decided here: the VaR crown (garch_11 vs har_rv_cal, judged on the breach page) and any dashboard-pattern indexes (deferred from the 2026-07-15 audit and decided alongside the actual view queries, not before). Power BI points at **Neon** (the system of record); local Postgres 5433 remains the dev DB.
 
-Step 13 — Polish. README restructured to lead with the ablation + VaR coverage results, architecture diagram, setup guide, limitations section, resume bullets. MLflow tracking as stretch.
+Step 13: Polish. README restructured to lead with the ablation + VaR coverage results, architecture diagram, setup guide, limitations section, resume bullets (kept outside the repository). MLflow tracking as stretch.
 
 ## Open decisions
 - (none currently)
