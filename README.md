@@ -14,6 +14,22 @@ the database by `volrisk.evaluate.ablation --write-readme` and
 > never direction. Nothing in this repository is a trading signal, a price prediction,
 > or investment advice.
 
+## At a glance
+
+- **Forecast accuracy:** `har_rv` (HAR-RV) has the lowest QLIKE and RMSE on each of the
+  7 forecast tickers; its average QLIKE is 0.2930, against 0.3786 to 0.4182 for the
+  other four models (n = 1762 walk-forward sessions per ticker, 2019-07-15 to 2026-07-17).
+- **VaR coverage:** the featured model, `har_rv_cal_t`, has average breach rates of 4.94%
+  at 95% and 1.26% at 99% (nominal 5% and 1%); Kupiec rejects its coverage on 2/7
+  tickers at 95% and 1/7 at 99%.
+- **Breach timing:** Christoffersen's test rejects independence in 0 of 14 tests for the
+  benchmark, `garch_11` (7 tickers at 95% and 99%), against 4 of 14 for `har_rv_cal_t`.
+- **Pre-registration:** ten predictions were committed before their results were
+  computed, and the one that was falsified (Student-t prediction (ii)) is reported below
+  with its cause.
+
+**Contents:** [Forecast accuracy](#results-forecast-accuracy-ablation) · [VaR coverage](#results-var-coverage-kupiec-backtest) · [Breach independence](#independence-of-breaches-christoffersen) · [Model crown](#the-model-crown-settled) · [Student-t VaR](#student-t-var-fat-tailed-quantiles) · [What this is](#what-this-is) · [Architecture](#architecture) · [Dashboard surface](#dashboard-surface-sql-views) · [Automation](#automation) · [Experiment tracking](#experiment-tracking-optional) · [Setup](#setup-from-a-fresh-clone) · [India NSE audit](#india-nse-audit-audited-integration-deferred) · [Limitations](#limitations) · [Stack](#stack) · [Data and license](#data-and-license)
+
 ## Results: forecast accuracy (ablation)
 
 Five models, walk-forward only (expanding window, ≥3 years of training sessions,
