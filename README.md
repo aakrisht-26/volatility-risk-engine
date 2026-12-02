@@ -441,14 +441,13 @@ range-vs-close proxy gap) are consolidated in [Limitations](#limitations).
 
 ## What this is
 
-An automated market risk analytics system, built step-by-reviewed-step as a flagship
-portfolio project. Daily OHLCV for 8 US tickers (^GSPC, ^VIX, AAPL, MSFT, NVDA, JPM,
-XOM, TSLA; fixed inception 2016-07-11) flows through a validated PostgreSQL pipeline
-into walk-forward volatility forecasts and coverage-tested VaR. ^VIX is reference data
-only — never modeled as a tradable asset. Design values: idempotent loads (upserts on
-natural keys, re-running any stage adds zero duplicate rows), unit-explicit schemas,
-data-quality **canaries promoted to exit codes**, and results that a stranger can
-regenerate from a fresh clone.
+A market risk analytics system. Daily OHLCV for 8 US tickers (^GSPC, ^VIX, AAPL, MSFT,
+NVDA, JPM, XOM, TSLA; fixed inception 2016-07-11) flows through a validated PostgreSQL
+pipeline into walk-forward volatility forecasts and coverage-tested VaR. ^VIX is
+reference data only — never modeled as a tradable asset. Design values: idempotent loads
+(upserts on natural keys, re-running any stage adds zero duplicate rows), unit-explicit
+schemas, data-quality **canaries promoted to exit codes**, and results that a stranger
+can regenerate from a fresh clone.
 
 ## Architecture
 
@@ -514,7 +513,7 @@ both levels** against har_rv_cal's 2/7) is stated wherever the crown is stated, 
 included: `har_rv_cal_t` for accuracy of the risk *level*, `garch_11` for breach
 *timing*.
 
-## Automation (Step 11)
+## Automation
 
 > **Status: not scheduled.** The nightly job is built and was rehearsed end to end
 > locally (exit 0, all canaries zero). It needs a hosted Postgres in the `DATABASE_URL`
@@ -623,9 +622,9 @@ Or everything at once, exactly as the nightly job runs it:
 `uv run python -m volrisk.ingest.daily_update` → ends `nightly job OK` with all
 canaries zero (~5–15 min, machine-dependent).
 
-## India NSE audit (Step 10 — audited, integration deferred)
+## India NSE audit (audited, integration deferred)
 
-A conditional data-quality gate on the Phase-2 basket (^NSEI, RELIANCE.NS, HDFCBANK.NS,
+A conditional data-quality gate on the India basket (^NSEI, RELIANCE.NS, HDFCBANK.NS,
 INFY.NS, TCS.NS) — **an audit only; nothing is integrated.** Run with
 `uv run python -m volrisk.audit.nse`. **Audited 2026-07-13**; bar counts reflect that
 fetch date.
