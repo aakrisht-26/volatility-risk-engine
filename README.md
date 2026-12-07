@@ -287,13 +287,13 @@ a rounding error: breaches arriving in bursts are worse than breaches arriving e
 because losses compound faster than capital replenishes. The genuine clustering is
 concentrated in **JPM and XOM**.
 
-The honest framing, and the one the dashboard states wherever the crown appears:
+The honest framing, and the one the dashboard spec gives wherever the crown appears:
 **`har_rv_cal_t` for accuracy of the risk level, `garch_11` for timing behavior**; a
 production desk would plausibly run both. `garch_11`'s independence advantage must be
 stated on every page where the crown is stated.
 
 **This measurement falsified the plan it was built to serve.** The model crown was
-originally to be settled by *eyeballing breach clustering* on the dashboard's VaR page.
+originally to be settled by *eyeballing breach clustering* on the planned dashboard's VaR page.
 That procedure is underdetermined, for two reasons this test exposed. First, roughly
 half the independence rejections are **anti**-clustering: independence implies random
 arrival, so breaches spaced too regularly reject exactly as bunched ones do, but only

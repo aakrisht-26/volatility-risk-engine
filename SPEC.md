@@ -1,7 +1,7 @@
 # Volatility Risk Engine: specification and decision log
 
 ## What this project is
-An automated market risk analytics system. It ingests daily OHLCV data for a basket of equities and indices via API, stores and transforms it in PostgreSQL, forecasts next-day volatility with an ablation ladder of models (EWMA → GARCH(1,1) → HAR-RV → LightGBM), converts forecasts into 1-day Value-at-Risk with coverage backtesting, and exposes SQL views for a Power BI dashboard. Flagship portfolio project: every choice should reflect industry-standard practice, not notebook shortcuts.
+An automated market risk analytics system. It ingests daily OHLCV data for a basket of equities and indices via API, stores and transforms it in PostgreSQL, forecasts next-day volatility with an ablation ladder of models (EWMA → GARCH(1,1) → HAR-RV → LightGBM), converts forecasts into 1-day Value-at-Risk with coverage backtesting, and exposes SQL views for a Power BI dashboard. Every choice follows industry practice rather than notebook shortcuts.
 
 ## Positioning rule (non-negotiable)
 This is a RISK ANALYTICS project. Nothing in this repo (code, comments, docstrings, commit messages, README) may be framed as trading signals, price prediction, or investment advice. The intellectual core is the distinction: volatility is predictable, returns are not. We forecast risk, never direction.
@@ -11,7 +11,7 @@ This is a RISK ANALYTICS project. Nothing in this repo (code, comments, docstrin
 - Each step ends with a summary, the files touched and the exact commands that verify it.
 - Decisions with real trade-offs are written up with 2 or 3 options and a recommendation before they are made.
 - Non-obvious engineering choices are explained where they are made.
-- Small conventional commits (feat:, fix:, test:, docs:, chore:) per logical change; commit at minimum at the end of every step. The commit history is part of the portfolio: recruiters may read it, so messages stay professional and specific.
+- Small conventional commits (feat:, fix:, test:, docs:, chore:) per logical change; commit at minimum at the end of every step. The commit history is part of the project record, so messages stay professional and specific.
 - Never commit secrets. `.env` is gitignored; keep `.env.example` current at all times.
 - Tests must never hit the network. Use small fixture CSVs under `tests/fixtures/`.
 - Re-running any pipeline stage must be idempotent: zero duplicate rows, ever. Loaders upsert on natural keys.
